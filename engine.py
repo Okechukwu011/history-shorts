@@ -21,7 +21,7 @@ def voice(ep,wd):
                 a,_sr=k.create(say,voice=ep.VOICE,speed=ep.SPEED,lang='en-gb' if ep.VOICE[0]=='b' else 'en-us'); sf.write(f,a,SR)
             a,_=sf.read(f); idx=np.where(abs(a)>.01)[0]; a=a[max(0,idx[0]-600):idx[-1]+1500]
             lines.append((t,t+len(a)/SR,s)); gap=.14; buf+=[a,np.zeros(int(gap*SR))]; t+=len(a)/SR+gap
-        last=i==len(ep.SCENES)-1; pad=1.0 if last else .1; n=round((t+pad)*FPS); a=np.concatenate(buf); a=np.pad(a,(0,max(0,n*SR//FPS-len(a))))[:n*SR//FPS]
+        last=i==len(ep.SCENES)-1; pad=.35 if last else .1; n=round((t+pad)*FPS); a=np.concatenate(buf); a=np.pad(a,(0,max(0,n*SR//FPS-len(a))))[:n*SR//FPS]
         out.append(a); meta.append((n,lines))
     return meta,np.concatenate(out)
 def groups(lines):
@@ -105,7 +105,7 @@ def main():
         for (si,at,kind,vol) in getattr(ep,'SFX',[]):
             if si==i: a=sfx(kind)*vol; q=off+int(at*n/FPS*SR); e=min(len(mix),q+len(a)); mix[q:e]+=a[:e-q]
         off+=n*SR//FPS
-    fade=int(.6*SR); mix[-fade:]*=np.linspace(1,0,fade); sf.write(f'{wd}/mix.wav',np.clip(mix,-1,1),SR)
+    fade=int(.2*SR); mix[-fade:]*=np.linspace(1,0,fade); sf.write(f'{wd}/mix.wav',np.clip(mix,-1,1),SR)
     with Pool(min(4,os.cpu_count() or 2)) as P_: P_.map(job,[(p,i,meta,wd) for i in range(len(meta))],chunksize=1)
     open(f'{wd}/l.txt','w').write(''.join(f"file 's{i}.mp4'\n" for i in range(len(meta))))
     o=f'{ROOT}/out/{name}.mp4'
