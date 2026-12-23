@@ -1,6 +1,6 @@
 # history-shorts
 
-Makes one animated history Short a day for the YouTube channel **Odd Pages of History**.
+Makes one animated history Short a day for the YouTube channel **Moustache History**.
 Script, voice and animation are made with AI; every fact is checked against published sources.
 
 - `PLAYBOOK.md`: what the daily run does, step by step
