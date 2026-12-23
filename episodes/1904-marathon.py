@@ -1,5 +1,5 @@
 from art import *
-TITLE='He Won the Olympic Marathon... in a Car #shorts'
+TITLE='He Finished the Olympic Marathon First... by Car #shorts'
 DESCRIPTION='''The 1904 Olympic marathon in St. Louis had a hitchhiker, bad apples, wild dogs and a winner who was given poison.
 
 Sources: International Olympic Committee, Smithsonian Magazine.
