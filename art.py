@@ -84,7 +84,7 @@ def limb(c,x,y,a1,l1,a2,l2,w,col,tip=None,tipcol=None,foot=False):
     elif tipcol: circ(c,ex,ey,w*.62,tipcol,5)
     return ex,ey
 def person(c,x,y,k=1,ph=0,pose='run',skin='#e8b48a',shirt='#f7f0dc',shorts='#2f5d62',hair='#3a2417',num=None,face='ok',
-           tache=False,cap=None,wave=None,lean=0,flip=1,sleeve=None,medal=False,arms=None):
+           tache=False,cap=None,wave=None,lean=0,flip=1,sleeve=None,medal=False,arms=None,peg=False,trousers=False):
     """Origin is between the feet. pose: run/stand/sit/walk. face: ok/smile/pain/sleep/dizzy/shock."""
     A={'run':.85,'walk':.42,'stand':0,'sit':0}[pose]; s,co=math.sin(ph),math.cos(ph)
     bob=-abs(co)*22*A
@@ -97,8 +97,13 @@ def person(c,x,y,k=1,ph=0,pose='run',skin='#e8b48a',shirt='#f7f0dc',shorts='#2f5
         def arm(q):
             u=-A*.95*math.sin(q); return u,u+(.25+1.35*A)
         a,b=arm(ph+math.pi) if not arms else arms[0]; limb(c,0,-128,a,62,b,58,24,skin,tipcol=skin)
-        a,b=leg(ph+math.pi); limb(c,-6,0,a,98,b,96,32,skin,foot=True)
-        a,b=leg(ph); limb(c,6,0,a,98,b,96,32,skin,foot=True)
+        for q,ox in((ph+math.pi,-6),(ph,6)):
+            a,b=leg(q)
+            if peg:  # wooden legs below the knee
+                kx,ky=ox+98*math.sin(a),98*math.cos(a); ex,ey=kx+100*math.sin(b),ky+100*math.cos(b)
+                stroke(c,[(kx,ky),(ex,ey)],INK,24); stroke(c,[(kx,ky),(ex,ey)],'#c79a5b',13)
+                stroke(c,[(ox,0),(kx,ky)],INK,46); stroke(c,[(ox,0),(kx,ky)],shorts,34)
+            else: limb(c,ox,0,a,98,b,96,32,shorts if trousers else skin,foot=True)
         for q in(ph+math.pi,ph):
             a,_=leg(q); stroke(c,[(0,-4),(62*math.sin(a),62*math.cos(a))],INK,60)
         for q in(ph+math.pi,ph):
@@ -176,3 +181,122 @@ def bottle(c,x,y,k,col,label,r=0):
         if label=='skull':
             circ(c,0,-86,24,INK); rrect(c,-13,-72,26,20,4,INK); circ(c,-9,-86,6,'#fff3d6'); circ(c,9,-86,6,'#fff3d6')
         else: text(c,label,0,-66,30,INK)
+
+# --- railway + baboon props (added for 2026-12-24) ---
+def reach(sx,sy,tx,ty,l1,l2,bend=1):
+    """Elbow and hand for an arm of two bones that tries to touch a point."""
+    dx,dy=tx-sx,ty-sy; d=max(1,math.hypot(dx,dy)); m=min(d,(l1+l2)*.995); a=math.atan2(dy,dx)
+    q=math.acos(clamp((l1*l1+m*m-l2*l2)/(2*l1*m),-1,1))*bend
+    return (sx+l1*math.cos(a+q),sy+l1*math.sin(a+q)),(sx+m*math.cos(a),sy+m*math.sin(a))
+def baboon(c,x,y,k=1,ph=0,walk=0,hands=(None,None),face='ok',cap=None,badge=None,flip=1,look=0,t=0,talk=0):
+    """Upright chacma baboon, origin between the feet, facing right. hands: world points to hold."""
+    F,D,L,S='#8d7a54','#6a5a3c','#b3a072','#4b3a38'
+    s=math.sin(ph); bob=-abs(math.cos(ph))*12*walk
+    def loc(p): return ((p[0]-x)/(k*flip),(p[1]-y)/k-bob)
+    def arm(sx,sy,p,rest,col):
+        (ex,ey),(hx,hy)=reach(sx,sy,*(loc(p) if p else rest),82,86)
+        for w,q in((44,INK),(32,col)): stroke(c,[(sx,sy),(ex,ey),(hx,hy)],q,w)
+        circ(c,hx,hy,19,S,5)
+    def leg(ox,q,col):
+        a=.55*walk*math.sin(q); kx,ky=ox+16+62*math.sin(a),-122+58*math.cos(a); fx,fy=ox-4+90*math.sin(a),-14-26*walk*max(0,math.cos(q))-bob
+        for w,z in((52,INK),(39,col)): stroke(c,[(ox,-122),(kx,ky),(fx,fy)],z,w)
+        rrect(c,fx-20,fy-10,68,24,12,S,5)
+    with P(c,x,y+bob*k,k,0,flip):
+        w=10*math.sin(t*3)
+        for q,z in((26,INK),(15,D)):
+            c.new_path(); c.move_to(-48,-120); c.curve_to(-120,-190,-165,-190+w,-160,-95+w); c.set_line_cap(cairo.LINE_CAP_ROUND); c.set_source_rgba(*rgb(z)); c.set_line_width(q); c.stroke()
+        leg(24,ph+math.pi,D); arm(26,-232,hands[1],(70,-110+8*s*walk),D); leg(-30,ph,F)
+        with P(c,-4,-172,1,.12): oval(c,0,0,64,98,F,7); oval(c,26,14,28,66,L)
+        pts=[]
+        for i in range(22):
+            a=i/22*6.283; r=1 if i%2 else 1.17; pts.append((6+84*r*math.cos(a),-246+72*r*math.sin(a)+1.5*math.sin(t*5+i)))
+        poly(c,pts,D,7)
+        with P(c,20,-268,1,look):
+            circ(c,-34,2,17,S,5); circ(c,0,-12,55,F,7)
+            j=9*abs(math.sin(t*14))*talk
+            if face in('shock','grin') or talk: poly(c,[(20,22),(112,32),(104,56+j),(30,50+j)],S,6)
+            if face=='grin': rrect(c,44,28,64,16,5,'#fff6e0',4)
+            poly(c,[(14,-26),(46,-28),(118,2),(126,22),(112,36),(16,32)],'#5f4a47',7)
+            stroke(c,[(56,-12),(108,8)],'#7c6460',9); circ(c,118,10,5,INK); 
+            if face not in('shock','grin') and not talk: stroke(c,[(54,24),(104,28)],INK,5)
+            up=-10 if face in('shock','grin') else 0
+            circ(c,24,-16,17,'#f3d9a0',5); circ(c,28,-15,8,INK); circ(c,31,-18,3,'#fff')
+            for q,z in((22,INK),(12,D)): stroke(c,[(2,-38+up),(28,-42+up),(50,-32+up*.5)],z,q)
+            if cap: 
+                c.new_path(); c.move_to(-56,-40); c.curve_to(-60,-100,40,-104,46,-46); c.close_path(); fill(c,cap,1,7)
+                rrect(c,-58,-54,108,20,8,'#1c1a2a',5); rrect(c,40,-50,50,14,7,'#1c1a2a',5); circ(c,8,-68,10,'#f2b632',4)
+        arm(18,-226,hands[0],(62,-104-8*s*walk),F)
+        if badge: 
+            with P(c,24,-168,1,.06): rrect(c,-36,-24,72,48,8,'#f2b632',5); text(c,badge,0,14,34,INK)
+def lever(c,x,y,a,col,L=330):
+    """Signal lever pivoting at x,y. Returns the handle position."""
+    hx,hy=x+L*math.sin(a),y-L*math.cos(a); mx,my=lerp(x,hx,.72),lerp(y,hy,.72)
+    stroke(c,[(x,y),(hx,hy)],INK,34); stroke(c,[(x,y),(mx,my)],col,21); stroke(c,[(mx,my),(hx,hy)],'#dfe3e0',21)
+    return hx,hy
+def frame_box(c,x,y,w,col='#3b4a57'):
+    rrect(c,x,y,w,90,12,col,9); rrect(c,x+16,y+16,w-32,14,6,'#1f2a33')
+def track(c,y,off,k=1):
+    for i in range(-1,14):
+        q=(i*96*k-off)%(96*13*k)-96; rrect(c,q,y,52*k,22*k,4,'#6b4a35',4)
+    c.rectangle(0,y-10*k,W,13*k); fill(c,'#39424a'); c.rectangle(0,y-10*k,W,4*k); fill(c,'#aab6bb')
+def steam(c,x,y,t,n=7,d=-1,k=1):
+    for i in range(n):
+        q=(t*.8+i/n)%1; circ(c,x+d*q*330*k+12*math.sin(i*2),y-q*170*k,(24+62*q)*k,'#fdf7ea',a=.85*(1-q))
+def loco(c,x,y,k,t,flip=1,speed=1,whistle=0):
+    """Generic small steam engine; x,y is the rail under its middle; faces right."""
+    a=t*8*speed; j=2*math.sin(t*30)*speed
+    with P(c,x,y,k,0,flip):
+        steam(c,165,-330,t,7,-1)
+        if whistle:
+            for i in range(4): q=(t*3+i/4)%1; circ(c,-10+8*math.sin(i*4),-300-q*130,12+26*q,'#ffffff',a=1-q)
+        with P(c,0,j):
+            rrect(c,142,-330,46,120,6,'#2a2f36',8); poly(c,[(128,-330),(202,-330),(190,-304),(140,-304)],'#2a2f36',8)
+            rrect(c,-110,-232,330,120,34,'#2f6b4f',9)
+            for xx in(-20,70,160): c.rectangle(xx,-228,10,112); fill(c,'#f2b632')
+            rrect(c,200,-226,34,108,14,'#2a2f36',8); circ(c,30,-240,30,'#f2b632',7); rrect(c,-20,-288,16,60,5,'#f2b632',5)
+            rrect(c,-238,-330,140,222,8,'#2f6b4f',9); rrect(c,-262,-352,186,30,10,'#8e2f28',8); rrect(c,-212,-296,82,82,8,'#f7e0a8',7)
+            rrect(c,-250,-122,500,34,8,'#8e2f28',8); poly(c,[(236,-90),(306,-12),(236,-12)],'#8e2f28',7); circ(c,244,-176,20,'#ffe9a8',6)
+        ps=[]
+        for wx,r in((-160,62),(-20,62),(120,62)):
+            circ(c,wx,-r,r,INK); circ(c,wx,-r,r-13,'#a8432f')
+            for i in range(6): b=a+i*1.047; stroke(c,[(wx,-r),(wx+42*math.cos(b),-r+42*math.sin(b))],INK,7)
+            circ(c,wx,-r,13,'#f2b632',4); ps.append((wx+30*math.cos(a),-r+30*math.sin(a)))
+        stroke(c,[ps[0],ps[2]],INK,20); stroke(c,[ps[0],ps[2]],'#cfd6d6',10); circ(c,212,-32,32,INK); circ(c,212,-32,18,'#a8432f')
+def carriage(c,x,y,k,t,who=None,col='#8e2f28'):
+    with P(c,x,y+2*math.sin(t*26+x*.01),k):
+        for wx in(-190,190): circ(c,wx,-34,34,INK); circ(c,wx,-34,18,'#a8432f')
+        rrect(c,-270,-330,540,280,14,col,9); rrect(c,-290,-356,580,36,14,'#4a3530',8); c.rectangle(-266,-130,532,12); fill(c,'#f2b632')
+        for i,wx in enumerate((-180,0,180)):
+            rrect(c,wx-66,-292,132,140,12,'#f7e0a8',8)
+            if who:
+                c.save(); c.rectangle(wx-60,-286,120,128); c.clip(); who(i,wx); c.restore()
+def semaphore(c,x,y,k,a):
+    """Railway signal: a=0 arm level (stop), a=.8 arm down (clear)."""
+    with P(c,x,y,k):
+        rrect(c,-14,-620,28,620,4,'#fff3d6',7); rrect(c,-14,-90,28,90,2,'#39424a',7); poly(c,[(-20,-618),(0,-664),(20,-618)],'#39424a',6)
+        with P(c,0,-560,1,a): rrect(c,-24,-28,220,56,6,'#cf3a2b',8); c.rectangle(142,-24,20,48); fill(c,'#fff3d6'); circ(c,-38,0,22,'#4fa36b' if a>.4 else '#ffcf4a',6)
+def trolley(c,x,y,k,roll):
+    with P(c,x,y,k):
+        for wx in(-120,120):
+            circ(c,wx,-34,34,INK); circ(c,wx,-34,22,'#8b979c')
+            for i in range(4): b=roll+i*1.571; stroke(c,[(wx,-34),(wx+20*math.cos(b),-34+20*math.sin(b))],INK,6)
+        rrect(c,-190,-92,380,34,8,'#b5793f',8); stroke(c,[(-176,-92),(-206,-215)],INK,22); stroke(c,[(-176,-92),(-206,-215)],'#b5793f',11)
+def aloe(c,x,y,k,sway=0):
+    with P(c,x,y,k,sway):
+        stroke(c,[(0,0),(0,-150)],INK,40); stroke(c,[(0,0),(0,-150)],'#8a6a48',26)
+        for i in range(9):
+            a=-1.45+i*.3625; poly(c,[(-14,-140),(120*math.sin(a),-150-110*math.cos(a)),(14,-140)],'#5f8f78',6)
+        for d in(-1,0,1): poly(c,[(d*16-9,-215),(d*36,-330),(d*16+9,-215)],'#e2562f',5)
+def ox(c,x,y,k,ph,col='#9c5a34'):
+    b=-abs(math.sin(ph))*6
+    with P(c,x,y+b,k):
+        for lx,d in((-120,1),(-82,-1),(84,-1),(122,1)):
+            a=.3*math.sin(ph)*d
+            for w,z in((42,INK),(29,col)): stroke(c,[(lx,-120),(lx+100*math.sin(a),-14)],z,w)
+        stroke(c,[(-160,-230),(-196,-120+10*math.sin(ph))],INK,14)
+        rrect(c,-168,-262,336,162,60,col,8); oval(c,-50,-190,56,38,'#f0dfc0'); oval(c,130,-272,54,38,col,8)
+        for d in(0,1):
+            c.new_path(); c.move_to(196+d*22,-300); c.curve_to(176+d*22,-370,230+d*40,-400,262+d*44,-408); c.set_source_rgba(*rgb(INK)); c.set_line_width(30); c.stroke_preserve(); c.set_source_rgba(*rgb('#f4ead0')); c.set_line_width(17); c.stroke()
+        with P(c,205,-262,1,.35): rrect(c,-52,-50,128,92,36,col,8); rrect(c,46,-40,52,80,24,'#e3bd98',7); circ(c,80,-14,6,INK); circ(c,12,-18,8,INK); oval(c,-44,-34,34,14,col,6)
+def bowler(c,x,y,k,col='#2a2f36'):
+    with P(c,x,y,k): c.new_path(); c.arc(0,0,48,math.pi,0); c.close_path(); fill(c,col,1,7); rrect(c,-70,-8,140,18,9,col,6)

@@ -4,3 +4,4 @@ Newest last. One line per episode. A line dated today means today's Short is alr
 | Date (Lagos) | Episode file | Title | YouTube link | Look and setting used |
 |---|---|---|---|---|
 | 2026-12-23 | episodes/1904-marathon.py | He Finished the Olympic Marathon First... by Car | https://www.youtube.com/watch?v=wHCFUJJw-bk | USA 1904; sports; dusty orange road, stadium; am_michael, playful |
+| 2026-12-24 | episodes/2026-12-24-jack-baboon.py | The Railway Signalman Who Was a Baboon | https://www.youtube.com/watch?v=6PTSWnwlF3k | South Africa 1880s; animals with jobs; teal/peach veld, steam railway, signal levers; bm_george, playful; 39 s (length test) |
