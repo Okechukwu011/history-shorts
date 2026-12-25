@@ -300,3 +300,92 @@ def ox(c,x,y,k,ph,col='#9c5a34'):
         with P(c,205,-262,1,.35): rrect(c,-52,-50,128,92,36,col,8); rrect(c,46,-40,52,80,24,'#e3bd98',7); circ(c,80,-14,6,INK); circ(c,12,-18,8,INK); oval(c,-44,-34,34,14,col,6)
 def bowler(c,x,y,k,col='#2a2f36'):
     with P(c,x,y,k): c.new_path(); c.arc(0,0,48,math.pi,0); c.close_path(); fill(c,col,1,7); rrect(c,-70,-8,140,18,9,col,6)
+
+# --- 1783 balloon + French village props (added for 2026-12-25) ---
+def globe(c,x,y,r,t=0,limp=0,holes=0,monster=0,rot=0,cols=('#d9503f','#fbeecb'),wob=1):
+    """Striped silk gas balloon. limp 0..1 = how deflated; monster 0..1 = how big its imagined face is."""
+    with P(c,x,y,1,rot):
+        n=60; rr=random.Random(5); no=[rr.uniform(-1,1) for _ in range(n)]; pts=[]
+        for i in range(n):
+            a=i/n*6.283; q=1+.02*wob*math.sin(3*a+t*6)+limp*(.07*math.sin(5*a+t*4)+.05*no[i]); px,py=r*q*math.cos(a),r*q*math.sin(a)
+            py=py*(1-.42*limp); py=min(py,r*(1-.55*limp)); px*=1+.16*limp; pts.append((px,py))
+        def path(): c.new_path(); c.move_to(*pts[0]); [c.line_to(*p) for p in pts[1:]]; c.close_path()
+        path(); c.set_source_rgba(*rgb(INK)); c.set_line_width(20); c.set_line_join(cairo.LINE_JOIN_ROUND); c.stroke()
+        c.save(); path(); c.clip(); c.set_source_rgba(*rgb(cols[0])); c.paint()
+        for i,f in enumerate((1.0,.76,.5,.2)):
+            oval(c,14*limp*math.sin(t*3+i),0,r*1.25*f,r*1.3,cols[(i+1)%2])
+        oval(c,-r*.42,-r*.42,r*.16,r*.3,'#ffffff',a=.35); oval(c,0,r*1.15,r*1.4,r*.5,INK,a=.16)
+        c.restore()
+        for i in range(holes):
+            a=i*2.4+.4; d=r*(.25+.45*((i*37)%10)/10); hx,hy=d*math.cos(a),d*math.sin(a)*(1-.5*limp); s=r*.11
+            poly(c,[(hx-s,hy),(hx-s*.3,hy-s*.35),(hx,hy-s),(hx+s*.35,hy-s*.3),(hx+s,hy+s*.1),(hx+s*.3,hy+s*.4),(hx-s*.1,hy+s)],INK)
+        if monster>0:
+            for d in(-1,1):
+                with P(c,d*r*.36,-r*.2*(1-.4*limp),monster):
+                    circ(c,0,0,r*.2,'#fff7d8',8); circ(c,r*.05*math.sin(t*5),r*.03,r*.08,INK); stroke(c,[(-d*r*.2,-r*.17),(d*r*.2,-r*.33)],INK,16)
+            with P(c,0,r*.2,monster):
+                w=r*.52; h=r*(.2+.05*math.sin(t*12)); oval(c,0,0,w,h,'#4a1420',9)
+                c.save(); c.scale(w,h); c.new_path(); c.arc(0,0,1,0,7); c.restore(); c.save(); c.clip()
+                for i in range(7):
+                    q=-w+i*w*2/7; poly(c,[(q,-h),(q+w*2/7,-h),(q+w/7,-h*.15)],'#ffffff'); poly(c,[(q,h),(q+w*2/7,h),(q+w/7,h*.2)],'#ffffff')
+                c.restore()
+def pitchfork(c,x,y,r,k=1):
+    """Held at x,y; points along r (0 = up)."""
+    with P(c,x,y,k,r):
+        for w,q in((24,INK),(13,'#a8713f')): stroke(c,[(0,210),(0,-190)],q,w)
+        for w,q in((20,INK),(9,'#b9c2c6')):
+            stroke(c,[(-46,-270),(-42,-200),(0,-185),(42,-200),(46,-270)],q,w); stroke(c,[(0,-185),(0,-290)],q,w)
+def tricorn(c,x,y,k=1,col='#2c2a3d',trim='#f2b632'):
+    with P(c,x,y,k):
+        c.new_path(); c.arc(0,-8,46,math.pi,0); c.close_path(); fill(c,col,1,7)
+        c.new_path(); c.move_to(-88,-34); c.curve_to(-50,6,50,6,92,-30); c.curve_to(60,34,-56,36,-88,-34); fill(c,col,1,7); stroke(c,[(-60,2),(0,17),(64,3)],trim,6)
+def villager(c,x,y,k=1,ph=0,pose='stand',hat='straw',skirt=None,tool=None,ta=.3,flip=1,face='shock',arms=None,wig=None,**kw):
+    """18th century person. hat: straw/tricorn/bonnet/None. tool: 'fork' held in the front hand at angle ta."""
+    A={'run':.85,'walk':.42,'stand':0,'sit':0}[pose]; bob=-abs(math.cos(ph))*22*A; ar=arms or ((.5,1.3),(.7,1.7))
+    hd=dict(skin='#e8b48a',shirt='#f7f0dc',shorts='#6a4a36',hair='#4a2f1f'); hd.update(kw)
+    with P(c,x,y,k,0,flip):
+        a,b=ar[1]; hx,hy=62*math.sin(a)+58*math.sin(b),-333+bob+62*math.cos(a)+58*math.cos(b)
+        if tool=='fork': pitchfork(c,hx,hy,ta)
+        if wig: 
+            for i in range(3): circ(c,-44-4*i,-425+bob+i*30,24-3*i,wig,6)
+        person(c,0,0,1,ph,pose,face=face,arms=ar,**hd)
+        if skirt: 
+            s=12*math.sin(ph); poly(c,[(-42,-228+bob),(42,-228+bob),(86+s,-44),(-84+s,-44)],skirt,8); poly(c,[(0,-224+bob),(40,-224+bob),(62+s,-80),(4+s,-80)],'#fff3d6',5)
+        hy2=-417+bob
+        if hat=='straw': 
+            c.new_path(); c.arc(8,hy2-28,46,math.pi,0); c.close_path(); fill(c,'#e8c468',1,7); oval(c,8,hy2-26,92,15,'#e8c468',7); stroke(c,[(-32,hy2-40),(48,hy2-40)],'#a8432f',8)
+        elif hat=='tricorn': tricorn(c,8,hy2-30)
+        elif hat=='bonnet':
+            c.new_path(); c.arc(-4,hy2-10,64,2.5,5.6); c.close_path(); fill(c,'#fffaf0',1,7)
+def cottage(c,x,y,k,wall='#f3dfb8',roof='#c98d45',smoke=None):
+    with P(c,x,y,k):
+        if smoke is not None:
+            for i in range(4): q=(smoke*.35+i/4)%1; circ(c,86+30*q*math.sin(i+smoke),-330-q*150,14+26*q,'#fff6e0',a=.7*(1-q))
+        rrect(c,66,-330,40,110,4,'#9a6a4a',7); rrect(c,-140,-170,280,170,4,wall,8)
+        poly(c,[(-180,-155),(-96,-300),(96,-300),(180,-155)],roof,8)
+        for i in range(5): stroke(c,[(-104+i*52,-180),(-84+i*42,-280)],'#a06a2c',6)
+        rrect(c,-30,-110,60,110,6,'#6a4a36',7); rrect(c,-112,-120,54,50,4,'#8fc3cf',6); rrect(c,60,-120,54,50,4,'#8fc3cf',6)
+def church(c,x,y,k,wall='#e6d3b4',roof='#5f6f8a'):
+    with P(c,x,y,k):
+        rrect(c,-40,-210,270,210,4,wall,8); poly(c,[(-50,-200),(-20,-300),(210,-300),(245,-200)],roof,8)
+        for i in range(3): rrect(c,60+i*56,-150,30,80,15,'#8fc3cf',5)
+        rrect(c,-120,-370,110,370,4,wall,8); poly(c,[(-134,-365),(-65,-590),(4,-365)],roof,8); circ(c,-65,-290,30,'#fff6e0',6); rrect(c,-90,-80,50,80,20,'#6a4a36',6)
+def haystack(c,x,y,k):
+    with P(c,x,y,k):
+        c.new_path(); c.move_to(-130,0); c.curve_to(-150,-150,-60,-230,0,-240); c.curve_to(60,-230,150,-150,130,0); c.close_path(); fill(c,'#e3b54e',1,8)
+        for i in range(8): stroke(c,[(-90+i*25,-30-(i*47)%110),(-78+i*25,-60-(i*47)%110)],'#b8862f',6)
+def horse(c,x,y,k,ph,col='#8a5a3a',run=1):
+    """Cartoon horse facing right. Returns nothing; tail root is about (-165,-255) in its own units."""
+    b=-abs(math.sin(ph))*26*run
+    def leg(lx,q,z):
+        a=.8*run*math.sin(q); e=a-.9*run*max(0,math.cos(q)); kx,ky=lx+82*math.sin(a),-165+82*math.cos(a); fx,fy=kx+84*math.sin(e),ky+80*math.cos(e)
+        for w,o in((40,INK),(27,z)): stroke(c,[(lx,-175),(kx,ky),(fx,fy)],o,w)
+        circ(c,fx,fy,17,'#2f2320',5)
+    with P(c,x,y+b*k,k,.04*math.sin(ph)*run):
+        leg(-110,ph+2.6,'#6f452b'); leg(112,ph+3.6,'#6f452b')
+        for w,o in((44,INK),(30,'#3a2417')):
+            c.new_path(); c.move_to(-160,-255); c.curve_to(-220,-280,-260,-230+20*math.sin(ph),-270,-170+24*math.sin(ph)); c.set_line_cap(cairo.LINE_CAP_ROUND); c.set_source_rgba(*rgb(o)); c.set_line_width(w); c.stroke()
+        poly(c,[(70,-270),(170,-440),(236,-400),(168,-190)],col,8); rrect(c,-172,-292,344,140,66,col,8); poly(c,[(84,-262),(172,-420),(222,-390),(156,-200)],col)
+        leg(-128,ph,col); leg(130,ph+1,col)
+        for i in range(6): circ(c,68+i*19,-292-i*30,25,'#3a2417',5)
+        with P(c,205,-430,1,.55): rrect(c,-46,-44,170,84,34,col,8); rrect(c,72,-36,54,70,24,'#d9b08a',6); circ(c,20,-12,12,'#fff',5); circ(c,24,-12,6,INK); circ(c,108,-10,5,INK); poly(c,[(-34,-36),(-28,-92),(4,-44)],col,7)
