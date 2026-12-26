@@ -389,3 +389,72 @@ def horse(c,x,y,k,ph,col='#8a5a3a',run=1):
         leg(-128,ph,col); leg(130,ph+1,col)
         for i in range(6): circ(c,68+i*19,-292-i*30,25,'#3a2417',5)
         with P(c,205,-430,1,.55): rrect(c,-46,-44,170,84,34,col,8); rrect(c,72,-36,54,70,24,'#d9b08a',6); circ(c,20,-12,12,'#fff',5); circ(c,24,-12,6,INK); circ(c,108,-10,5,INK); poly(c,[(-34,-36),(-28,-92),(4,-44)],col,7)
+
+# --- rats + old Hanoi props (added for 2026-12-26) ---
+def rat(c,x,y,k=1,ph=0,tail=1,run=1,face='ok',flip=1,r=0,col='#8f8796',t=0,ghost=0):
+    """Cartoon rat facing right, origin on the ground under its middle, about 330 wide. tail=0 gives a tiny plaster-wrapped stump; ghost draws a dashed missing tail. face: ok/grin/shock/out."""
+    D,PK='#6d6576','#f0a9a4'; b=-abs(math.sin(ph))*16*run
+    def curve(col_,w,dash=None):
+        c.new_path(); c.move_to(-122,-66); c.curve_to(-200,-40,-215,-150+16*math.sin(t*6),-290,-118+22*math.sin(t*6+1)); c.set_line_cap(cairo.LINE_CAP_ROUND)
+        if dash: c.set_dash(dash)
+        c.set_source_rgba(*rgb(col_)); c.set_line_width(w); c.stroke(); c.set_dash([])
+    with P(c,x,y+b*k,k,r,flip):
+        if tail: curve(INK,27); curve(PK,14)
+        else:
+            if ghost: curve('#fff6e0',12,[4,28])
+            stroke(c,[(-118,-68),(-146,-74)],INK,36); stroke(c,[(-118,-68),(-146,-74)],'#fff6e0',22)
+        def leg(lx,q,z):
+            a=.75*run*math.sin(q); fx,fy=lx+44*math.sin(a),-8-14*run*max(0,math.cos(q))-b
+            stroke(c,[(lx,-46),(fx,fy)],INK,30); stroke(c,[(lx,-46),(fx,fy)],z,17); rrect(c,fx-10,fy-9,36,17,8,PK,5)
+        leg(-62,ph+2.4,D); leg(66,ph+3.4,D)
+        c.new_path(); c.move_to(-128,-60); c.curve_to(-140,-160,-20,-190,60,-150); c.curve_to(110,-150,170,-110,196,-74); c.curve_to(190,-44,130,-34,90,-32); c.line_to(-80,-28); c.curve_to(-110,-28,-126,-40,-128,-60); c.close_path(); fill(c,col,1,8)
+        oval(c,-10,-46,72,16,'#c9c2cc'); circ(c,58,-158,35,D,7); circ(c,60,-156,20,PK)
+        leg(-86,ph,col); leg(86,ph+1,col)
+        circ(c,196,-74,13,PK,5)
+        for q in(-.35,0,.35): stroke(c,[(160,-66),(160-62*math.cos(q),-60+62*math.sin(q))],INK,4)
+        if face=='out': stroke(c,[(108,-122),(130,-100)],INK,7); stroke(c,[(130,-122),(108,-100)],INK,7)
+        else:
+            z=20 if face=='shock' else 15; circ(c,120,-108,z,'#ffffff',5); circ(c,126,-107,7,INK)
+        if face=='grin': poly(c,[(128,-58),(180,-60),(150,-38)],'#7a2636',5); rrect(c,158,-60,14,15,2,'#fff',3)
+        elif face=='shock': oval(c,158,-48,10,13,INK)
+def cone_hat(c,x,y,k=1):
+    """Woven conical leaf hat, sits with its rim at y."""
+    with P(c,x,y,k):
+        poly(c,[(-96,6),(0,-86),(96,6)],'#ecd49a',8)
+        for q in(.36,.68): stroke(c,[(-92*q,-80+82*q),(92*q,-80+82*q)],'#c9a45c',5)
+        oval(c,0,8,96,11,'#d9ba78',6)
+def hanoian(c,x,y,k=1,ph=0,pose='stand',flip=1,face='ok',arms=None,**kw):
+    A={'run':.85,'walk':.42,'stand':0,'sit':0}[pose]; bob=-abs(math.cos(ph))*22*A
+    hd=dict(skin='#dba673',shirt='#7a4a3a',shorts='#3a3340',hair='#1f1a1e',trousers=True); hd.update(kw)
+    with P(c,x,y,k,0,flip): person(c,0,0,1,ph,pose,face=face,arms=arms,**hd); cone_hat(c,8,-446+bob)
+def official(c,x,y,k=1,ph=0,pose='stand',flip=1,face='ok',arms=None,helmet=True,**kw):
+    """1900s colonial official: white suit, sun helmet, big moustache."""
+    A={'run':.85,'walk':.42,'stand':0,'sit':0}[pose]; bob=-abs(math.cos(ph))*22*A
+    hd=dict(skin='#f0c3a0',shirt='#f6f1e2',shorts='#e4dcc6',hair='#6b3f22',trousers=True,tache=True); hd.update(kw)
+    with P(c,x,y,k,0,flip):
+        person(c,0,0,1,ph,pose,face=face,arms=arms,**hd)
+        for i in range(3): circ(c,22,-330+i*38+bob,6,'#c99a3a',3)
+        if helmet:
+            c.new_path(); c.arc(8,-444+bob,56,math.pi,0); c.close_path(); fill(c,'#fbf5e3',1,7); oval(c,10,-444+bob,88,14,'#fbf5e3',7); circ(c,8,-502+bob,9,'#c99a3a',4); stroke(c,[(-46,-456+bob),(62,-456+bob)],'#b0573a',9)
+def villa(c,x,y,k,wall='#efc25a',shut='#3f7f72',roof='#b5533a'):
+    """Old Hanoi French-style house front."""
+    with P(c,x,y,k):
+        rrect(c,-190,-420,380,420,4,wall,8); poly(c,[(-220,-412),(-150,-520),(150,-520),(220,-412)],roof,8); rrect(c,-200,-216,400,18,4,'#fff3d6',6)
+        for yy in(-370,-170):
+            for xx in(-120,0,120):
+                if yy>-200 and xx==0: rrect(c,-38,-165,76,165,30,'#6a4030',7); continue
+                rrect(c,xx-22,yy,44,100,20,'#fff3d6',6)
+                for d in(-1,1): rrect(c,xx+d*34-13,yy+4,26,94,3,shut,5)
+def palm(c,x,y,k,sway=0,leaf='#3f8a5a'):
+    with P(c,x,y,k,sway):
+        for w,q in((42,INK),(27,'#96704a')): c.new_path(); c.move_to(0,0); c.curve_to(26,-160,-20,-300,20,-430); c.set_line_cap(cairo.LINE_CAP_ROUND); c.set_source_rgba(*rgb(q)); c.set_line_width(w); c.stroke()
+        for i in range(8):
+            a=-2.95+i*.4; ex,ey=20+230*math.cos(a),-430+150*math.sin(a)+70; mx,my=20+130*math.cos(a),-430+165*math.sin(a)-24
+            c.new_path(); c.move_to(20,-430); c.curve_to(mx,my-22,mx,my-22,ex,ey); c.curve_to(mx,my+34,mx,my+34,20,-430); c.close_path(); fill(c,leaf,1,6)
+def toilet(c,x,y,k):
+    """Old porcelain toilet, bowl mouth centre about (0,-250). Draw a guest first, then toilet(front) over it."""
+    with P(c,x,y,k):
+        poly(c,[(-70,0),(-46,-110),(46,-110),(70,0)],'#fdfbf4',9); c.new_path(); c.move_to(-150,-245); c.curve_to(-140,-110,-70,-90,0,-90); c.curve_to(70,-90,140,-110,150,-245); c.close_path(); fill(c,'#fdfbf4',1,9)
+        rrect(c,-168,-262,336,34,16,'#a8653a',8); stroke(c,[(-60,-170),(-30,-128)],'#a9c8d8',9)
+def coin(c,x,y,r,ph=0):
+    with P(c,x,y,1,0,max(.15,abs(math.cos(ph)))): circ(c,0,0,r,'#d98a3f',7); circ(c,0,0,r*.72,'#efa95c',4); text(c,'1c',0,r*.32,r*.85,INK)
