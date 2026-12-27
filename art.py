@@ -458,3 +458,106 @@ def toilet(c,x,y,k):
         rrect(c,-168,-262,336,34,16,'#a8653a',8); stroke(c,[(-60,-170),(-30,-128)],'#a9c8d8',9)
 def coin(c,x,y,r,ph=0):
     with P(c,x,y,1,0,max(.15,abs(math.cos(ph)))): circ(c,0,0,r,'#d98a3f',7); circ(c,0,0,r*.72,'#efa95c',4); text(c,'1c',0,r*.32,r*.85,INK)
+
+# --- 1671 Tower of London heist props (added for 2026-12-27) ---
+def crown(c,x,y,k=1,s=1,r=0,wob=0):
+    """Royal crown, origin at the middle of its base, about 330 wide and 290 tall. s = how tall it still is (1 whole, .15 flat)."""
+    with P(c,x,y,k,r):
+        c.save(); w=1+.28*(1-s); c.transform(cairo.Matrix(w,0,wob*(1-s),s,0,0))
+        c.new_path(); c.move_to(-118,-60); c.curve_to(-150,-230,-60,-225,0,-205); c.curve_to(60,-225,150,-230,118,-60); c.close_path(); fill(c,'#7a2f8f',1,9)
+        for z,q in((INK,40),('#f2b632',24)):
+            for d in(-1,1):
+                c.new_path(); c.move_to(d*128,-60); c.curve_to(d*170,-250,d*50,-250,0,-215); c.set_line_cap(cairo.LINE_CAP_ROUND); c.set_source_rgba(*rgb(z)); c.set_line_width(q); c.stroke()
+            stroke(c,[(0,-60),(0,-215)],z,q)
+        for d in(-1,1):
+            for i in range(3): circ(c,d*(134-i*8),-108-i*34,9,'#fffaf0',4)
+        circ(c,0,-232,27,'#f2b632',8); stroke(c,[(0,-262),(0,-306)],INK,28); stroke(c,[(-21,-285),(21,-285)],INK,28); stroke(c,[(0,-262),(0,-306)],'#f2b632',13); stroke(c,[(-21,-285),(21,-285)],'#f2b632',13)
+        for xx in(-120,0,120): poly(c,[(xx-28,-52),(xx-34,-112),(xx-12,-100),(xx,-130),(xx+12,-100),(xx+34,-112),(xx+28,-52)],'#f2b632',7)
+        rrect(c,-152,-64,304,64,14,'#f2b632',9)
+        for i in range(5): circ(c,-112+i*56,-32,15,['#d43d4a','#3fa7c9'][i%2],5)
+        c.restore()
+def orb(c,x,y,r):
+    with P(c,x,y,r/60):
+        stroke(c,[(0,-60),(0,-122)],INK,26); stroke(c,[(-24,-96),(24,-96)],INK,26); stroke(c,[(0,-60),(0,-122)],'#f2b632',12); stroke(c,[(-24,-96),(24,-96)],'#f2b632',12)
+        circ(c,0,0,60,'#f2b632',9); circ(c,-20,-20,13,'#fff1b8'); c.save(); c.new_path(); c.arc(0,0,56,0,7); c.clip(); rrect(c,-70,-10,140,20,2,'#fffaf0',5); c.restore()
+        for i in(-34,0,34): circ(c,i,0,8,'#d43d4a',3)
+def sceptre(c,x,y,k,r=0,gap=0):
+    """Lies along x, about 640 long. gap opens a cut in the middle."""
+    with P(c,x,y,k,r):
+        for d in(-1,1):
+            with P(c,d*gap/2,0,1,d*gap*.0022):
+                stroke(c,[(d*8,0),(d*290,0)],INK,38); stroke(c,[(d*8,0),(d*290,0)],'#f2b632',22)
+                for i in(90,190): stroke(c,[(d*i,-15),(d*i,15)],'#d43d4a',12)
+                if d>0: poly(c,[(290,-44),(350,0),(290,44),(256,0)],'#bfe9f2',8); stroke(c,[(276,-20),(320,0)],'#ffffff',6); circ(c,378,0,20,'#7a2f8f',7)
+                else: circ(c,-300,0,26,'#f2b632',8)
+def hand_at(arms,k,x,y,flip=1,bob=0):
+    a,b=arms; return x+flip*k*(62*math.sin(a)+58*math.sin(b)),y+k*(-333+bob+62*math.cos(a)+58*math.cos(b))
+def mallet(c,x,y,k,r):
+    """Held at x,y; the head is 150 away along r (0 = up)."""
+    with P(c,x,y,k,r):
+        for w,q in((28,INK),(16,'#a8713f')): stroke(c,[(0,30),(0,-120)],q,w)
+        rrect(c,-68,-190,136,80,14,'#c98d55',8); stroke(c,[(-44,-184),(-44,-116)],'#8a5a35',7); stroke(c,[(44,-184),(44,-116)],'#8a5a35',7)
+def widehat(c,x,y,k=1,col='#241f33',band='#5a4a6a'):
+    with P(c,x,y,k,-.05): rrect(c,-46,-78,92,86,20,col,7); c.rectangle(-44,-22,88,18); fill(c,band); oval(c,0,4,104,17,col,7)
+def curls(c,x,y,col,n=6,step=30,r=30,t=0):
+    for i in range(n): circ(c,x-14*math.sin(i*.8)+3*math.sin(t*4+i),y+i*step,r,col,6)
+    for i in range(n): circ(c,x-14*math.sin(i*.8)+3*math.sin(t*4+i),y+i*step,r-7,col)
+def rogue(c,x,y,k=1,ph=0,pose='stand',flip=1,face='ok',arms=((.2,.4),(.4,.9)),coat='#2c2740',cloak='#5b2436',hat=True,bands=True,robe=True,t=0,hair='#5a2f1c',tache=True,skin='#e8b48a',breech='#2c2740'):
+    """1670s man facing right: long coat or cassock, cloak behind, wide hat. bands = the white collar of a clergyman."""
+    A={'run':.85,'walk':.42,'stand':0}[pose]; bob=-abs(math.cos(ph))*22*A; sw=14*math.sin(ph)+5*math.sin(t*3)
+    with P(c,x,y,k,0,flip):
+        if cloak: 
+            tail=-120-(120 if pose=='run' else 0); poly(c,[(-20,-352+bob),(36,-350+bob),(44,-60),(tail,-50+sw),(-66,-240+bob)],cloak,8)
+        curls(c,-38,-418+bob,hair,4,26,24,t)
+        person(c,0,0,1,ph,pose,face=face,arms=arms,skin=skin,shirt=coat,shorts=breech,hair=hair,tache=tache,trousers=True)
+        if robe:
+            poly(c,[(-44,-238+bob),(44,-238+bob),(66+sw,-34),(-64+sw,-34)],coat,8); stroke(c,[(6,-226+bob),(8+sw*.7,-44)],'#4a4266',5)
+            a,b=arms[1]; limb(c,0,-333+bob,a,62,b,58,24,coat,tipcol=skin)
+        if bands: 
+            for d in(0,20): rrect(c,-4+d,-362+bob,20,52,4,'#fffaf0',5)
+        if hat: widehat(c,6,-452+bob)
+def warder(c,x,y,k=1,ph=0,pose='stand',flip=1,face='ok',arms=((.3,.6),(.6,1.6)),pike=None,t=0,hair='#8a5a35'):
+    """Tower guard: red tunic, flat black hat, optional halberd at angle pike."""
+    A={'run':.85,'walk':.42,'stand':0}[pose]; bob=-abs(math.cos(ph))*22*A
+    with P(c,x,y,k,0,flip):
+        if pike is not None:
+            hx,hy=hand_at(arms[1],1,0,0,bob=bob)
+            with P(c,hx,hy,1,pike):
+                stroke(c,[(0,260),(0,-260)],INK,22); stroke(c,[(0,260),(0,-260)],'#a8713f',11); poly(c,[(-10,-250),(0,-340),(10,-250)],'#cdd6da',7); poly(c,[(4,-250),(62,-272),(62,-196),(4,-214)],'#cdd6da',7)
+        person(c,0,0,1,ph,pose,face=face,arms=arms,shirt='#c4372f',shorts='#8f2430',hair=hair,tache=True,trousers=True)
+        poly(c,[(-44,-240+bob),(44,-240+bob),(62,-150+bob),(-60,-150+bob)],'#c4372f',7); stroke(c,[(-52,-168+bob),(54,-168+bob)],'#f2b632',9); stroke(c,[(-40,-226+bob),(40,-226+bob)],'#241f33',14)
+        for i in range(5): circ(c,-24+i*13,-354+bob,12,'#fffaf0',4)
+        rrect(c,-40,-506+bob,94,50,12,'#241f33',7); oval(c,8,-456+bob,82,13,'#241f33',6)
+def king(c,x,y,k=1,flip=1,face='ok',arms=((.3,.6),(.6,1.6)),t=0,small=1):
+    """A generic 17th century king: huge dark wig, thin moustache, red robe with white fur."""
+    with P(c,x,y,k,0,flip):
+        poly(c,[(-40,-350),(40,-350),(96,-10),(-130,-10)],'#a82a3f',9)
+        person(c,0,0,1,0,'stand',face=face,arms=arms,shirt='#e8c15a',shorts='#3f4f8a',hair='#221a22',tache=True,trousers=True,sleeve='#a82a3f')
+        poly(c,[(-46,-240),(44,-240),(58,-120),(-60,-120)],'#e8c15a',7); poly(c,[(-62,-352),(-22,-360),(-34,-10),(-134,-10)],'#a82a3f',8)
+        for i in range(9): oval(c,-32-i*1.5,-335+i*38,17,21,'#fffaf0',4); circ(c,-32-i*1.5,-332+i*38,4,INK)
+        curls(c,-44,-430,'#221a22',7,28,34,t); curls(c,-16,-466,'#221a22',2,16,34,t); circ(c,20,-478,30,'#221a22',6); circ(c,-4,-474,30,'#221a22')
+        rrect(c,-4,-362,30,50,8,'#fffaf0',5)
+        if small: crown(c,8,-486,.36)
+def stonewall(c,col,joint,gy=1180,seed=2):
+    c.set_source_rgba(*rgb(col)); c.paint(); r=random.Random(seed)
+    for j in range(int(gy//92)+1):
+        for i in range(-1,7):
+            if r.random()<.42: rrect(c,i*210+(j%2)*105+6,j*92+6,198,80,12,joint,a=.55)
+def torch(c,x,y,t,k=1):
+    with P(c,x,y,k):
+        for r,a in((230,.1),(150,.14)): circ(c,0,-60,r+8*math.sin(t*13),'#ffc45a',a=a)
+        poly(c,[(-22,-10),(22,-10),(9,110),(-9,110)],'#6b4a35',7); f=10*math.sin(t*17+x)
+        poly(c,[(-34,-14),(-30,-70),(f-4,-140),(30,-66),(34,-14)],'#f07a2a',6); poly(c,[(-16,-16),(-12,-50),(f*.6,-90),(16,-46),(16,-16)],'#ffe07a')
+def fortress(c,x,y,k,wall='#e9dcc0',shade='#bfae95',t=0):
+    """Square old keep with four turrets, origin at bottom middle."""
+    with P(c,x,y,k):
+        for d in(-1,1): rrect(c,d*300-70 ,-560,140,560,6,wall,9); 
+        rrect(c,-290,-470,580,470,4,wall,9)
+        for i in range(9): rrect(c,-286+i*66,-508,40,44,4,wall,7)
+        for d in(-1,1):
+            c.new_path(); c.move_to(d*300-76,-556); c.curve_to(d*300-70,-650,d*300-20,-650,d*300,-700); c.curve_to(d*300+20,-650,d*300+70,-650,d*300+76,-556); c.close_path(); fill(c,'#4f6a86',1,8)
+            stroke(c,[(d*300,-700),(d*300,-770)],INK,9); w=8*math.sin(t*6+d); poly(c,[(d*300,-770),(d*300+66,-752+w),(d*300,-732)],'#d43d4a',5)
+            for yy in(-480,-330,-180): rrect(c,d*300-17,yy,34,66,16,'#3a3148',5)
+        for yy in(-400,-250):
+            for xx in(-165,-55,55,165): rrect(c,xx-20,yy,40,80,19,'#3a3148',5)
+        c.new_path(); c.arc(0,-90,58,math.pi,0); c.line_to(58,0); c.line_to(-58,0); c.close_path(); fill(c,'#6b4a35',1,8)
