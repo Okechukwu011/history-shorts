@@ -561,3 +561,81 @@ def fortress(c,x,y,k,wall='#e9dcc0',shade='#bfae95',t=0):
         for yy in(-400,-250):
             for xx in(-165,-55,55,165): rrect(c,xx-20,yy,40,80,19,'#3a3148',5)
         c.new_path(); c.arc(0,-90,58,math.pi,0); c.line_to(58,0); c.line_to(-58,0); c.close_path(); fill(c,'#6b4a35',1,8)
+
+# --- Mali + medieval Cairo props (added for 2026-12-28) ---
+def dinar(c,x,y,r,ph=0,rot=0):
+    with P(c,x,y,1,rot,max(.18,abs(math.cos(ph)))): circ(c,0,0,r,'#e8a321',max(4,r*.14)); circ(c,0,0,r*.72,'#ffd45a',max(2,r*.06)); poly(c,[(0,-r*.42),(r*.36,0),(0,r*.42),(-r*.36,0)],'#e8a321',max(2,r*.05)); arcline(c,0,0,r*.84,3.4,4.4,'#fff3c0',max(2,r*.09))
+def goldpile(c,x,y,w,h,t=0,seed=5):
+    """Heap of coins, bottom middle at x,y."""
+    c.new_path(); c.move_to(x-w/2,y); c.curve_to(x-w*.3,y-h*.25,x-w*.2,y-h,x,y-h); c.curve_to(x+w*.2,y-h,x+w*.3,y-h*.25,x+w/2,y); c.close_path(); fill(c,'#e8a321',1,10)
+    r=random.Random(seed); pts=[]
+    for i in range(int(w*h/2600)):
+        u=r.uniform(-1,1); top=h*(1-abs(u))**.75*.93; pts.append((y-r.random()*top,x+u*w*.43))
+    for yy,xx in sorted(pts): oval(c,xx,yy-8,30,17,'#ffd45a',5); oval(c,xx-6,yy-12,12,5,'#fff0b0')
+    for i in range(4):
+        q=(t*.8+i/4)%1; a=xx=x+(r.uniform(-.3,.3))*w; b=y-h*r.uniform(.2,.6); s=34*math.sin(math.pi*q)
+        poly(c,[(a,b-s),(a+s*.22,b-s*.22),(a+s,b),(a+s*.22,b+s*.22),(a,b+s),(a-s*.22,b+s*.22),(a-s,b),(a-s*.22,b-s*.22)],'#fffbe0')
+def sack(c,x,y,k=1,r=0,full=1,col='#c98d55'):
+    """Tied sack standing on x,y with gold showing at the neck; full 0 = limp and empty."""
+    with P(c,x,y,k,r):
+        w=lerp(46,82,full); h=lerp(60,150,full)
+        if full>.3: [circ(c,d,-h-24,17,'#ffd45a',5) for d in(-24,0,24)]
+        c.new_path(); c.move_to(-w*.5,0); c.curve_to(-w*1.35,-h*.35,-w*.9,-h*.9,-30,-h); c.line_to(-40,-h-24); c.line_to(40,-h-24); c.line_to(30,-h); c.curve_to(w*.9,-h*.9,w*1.35,-h*.35,w*.5,0); c.close_path(); fill(c,col,1,8)
+        stroke(c,[(-32,-h),(32,-h)],'#7a4a2c',11); stroke(c,[(-w*.45,-h*.3),(-w*.3,-h*.62)],'#a86f3f',7)
+def camel(c,x,y,k,ph,col='#d9a25e',load=1,rug='#c4372f',walk=1,face='ok'):
+    """Facing right, about 520 long. load 1 = full gold sacks, 0 = limp empty ones."""
+    b=-abs(math.sin(ph))*10*walk; dk='#b07c40'
+    def leg(lx,q,z):
+        a=.42*walk*math.sin(q); e=a-.5*walk*max(0,math.cos(q)); kx,ky=lx+115*math.sin(a),-210+115*math.cos(a); fx,fy=kx+100*math.sin(e),ky+92*math.cos(e)
+        for w,o in((36,INK),(23,z)): stroke(c,[(lx,-215),(kx,ky),(fx,fy)],o,w)
+        circ(c,kx,ky,17,z); oval(c,fx+6,fy+4,24,13,dk,5)
+    with P(c,x,y+b*k,k,.02*math.sin(ph)*walk):
+        leg(-105,ph+math.pi,dk); leg(105,ph+math.pi+.6,dk)
+        stroke(c,[(-165,-290),(-196,-190+12*math.sin(ph))],INK,18); stroke(c,[(-165,-290),(-196,-190+12*math.sin(ph))],dk,8)
+        for w,o in((74,INK),(58,col)):
+            c.new_path(); c.move_to(130,-270); c.curve_to(250,-190,240,-340,262,-440); c.set_line_cap(cairo.LINE_CAP_ROUND); c.set_source_rgba(*rgb(o)); c.set_line_width(w); c.stroke()
+        c.new_path(); c.move_to(-170,-270); c.curve_to(-180,-350,-90,-350,-70,-380); c.curve_to(-50,-450,40,-450,60,-380); c.curve_to(90,-345,170,-350,170,-270); c.curve_to(150,-190,-150,-190,-170,-270); c.close_path(); fill(c,col,1,9)
+        leg(-125,ph,col); leg(125,ph+.6,col)
+        with P(c,268,-462,1,.12+.05*math.sin(ph)):
+            poly(c,[(-34,-28),(-44,-64),(-10,-42)],col,6); rrect(c,-46,-42,150,66,32,col,8); rrect(c,46,-26,66,56,24,'#ecc78d',6); circ(c,96,-8,5,INK)
+            if face=='sad': stroke(c,[(2,-14),(26,-8)],INK,7); arcline(c,82,26,12,3.5,5.9,INK,5)
+            else: circ(c,14,-14,9,INK); arcline(c,76,6,16,.3,2.2,INK,5)
+        poly(c,[(-92,-392),(82,-392),(112,-235),(-122,-235)],rug,8); stroke(c,[(-112,-255),(102,-255)],'#ffd45a',10); [stroke(c,[(-105+i*34,-232),(-105+i*34,-208)],'#ffd45a',7) for i in range(7)]
+        sack(c,-46,-250,.92,.04*math.sin(ph),load); sack(c,48,-250,.92,.04*math.sin(ph+1),load)
+def robed(c,x,y,k=1,ph=0,pose='stand',flip=1,face='ok',arms=((.2,.4),(.4,.9)),skin='#e0ab7a',robe='#4f8f8a',trim='#fff3d6',head='turban',hcol='#fff3d6',beard='#3a2417',lap=False,long=0):
+    """14th century figure in a long robe. head: turban / crown / cap. lap = sitting cross-legged on x,y. long = extra beard."""
+    A={'run':.85,'walk':.42,'stand':0}[pose]; bob=-abs(math.cos(ph))*22*A; sw=14*math.sin(ph)*(A>0); lt=lambda:None
+    with P(c,x,y+(150*k if lap else 0),k,0,flip):
+        a,b=arms[0]; limb(c,0,-333+bob,a,62,b,58,38,robe,tipcol=skin)
+        c.save()
+        if lap: c.rectangle(-400,-900,800,740); c.clip()
+        person(c,0,0,1,ph,pose,face=face,arms=((0,0),arms[1]),skin=skin,shirt=robe,shorts=robe,hair=beard,trousers=True); c.restore()
+        if lap:
+            oval(c,0,-178,150,48,robe,8); stroke(c,[(-110,-172),(110,-172)],trim,9); poly(c,[(-44,-352),(44,-352),(70,-190),(-70,-190)],robe,8)
+        else:
+            poly(c,[(-42,-354+bob),(42,-354+bob),(84+sw,-30),(-82+sw,-30)],robe,8); stroke(c,[(-74+sw,-46),(76+sw,-46)],trim,13)
+        stroke(c,[(10,-345+bob),(14+sw*.6,-200 if lap else -60)],trim,11)
+        hx,hy=8,-417+bob
+        if face in('ok','smile'): circ(c,hx+27,hy-6,14,'#ffffff',4); circ(c,hx+31,hy-6,6.5,INK)
+        arcline(c,hx,hy,47,.5,2.1,beard,17); poly(c,[(hx+2,hy+44),(hx+40,hy+34),(hx+24,hy+66+long),(hx+10,hy+62+long)],beard)
+        if head=='turban':
+            for i,(a_,b_,r_) in enumerate(((-30,-36,30),(28,-40,28),(0,-56,36))): circ(c,hx+a_,hy+b_,r_,hcol,7)
+            for a_,b_,r_ in((-30,-36,26),(28,-40,24),(0,-56,32)): circ(c,hx+a_,hy+b_,r_,hcol)
+            stroke(c,[(hx-48,hy-30),(hx+4,hy-52),(hx+48,hy-30)],trim if trim!=hcol else '#d9b98a',6)
+        elif head=='crown':
+            rrect(c,hx-52,hy-60,106,38,12,'#fffaf0',7); poly(c,[(hx-50,hy-52),(hx-60,hy-112),(hx-28,hy-82),(hx,hy-124),(hx+28,hy-82),(hx+60,hy-112),(hx+50,hy-52)],'#f2b632',7); circ(c,hx,hy-70,9,'#d43d4a',4); [circ(c,hx+d*60,hy-114,8,'#ffd45a',4) for d in(-1,1)]; circ(c,hx,hy-126,9,'#ffd45a',4)
+        else: c.new_path(); c.arc(hx,hy-26,50,math.pi,0); c.close_path(); fill(c,hcol,1,7); stroke(c,[(hx-46,hy-30),(hx+46,hy-30)],trim,9)
+        a,b=arms[1]; limb(c,0,-333+bob,a,62,b,58,38,robe,tipcol=skin)
+def cairo_city(c,y,off=0,wall='#f0cf96',shade='#d9ac6c',dome='#3fa39a'):
+    """Low sandy skyline with domes and towers; scrolls and wraps with off."""
+    r=random.Random(8)
+    for i in range(9):
+        x=(i*190-off)%1710-260; h=r.uniform(170,330); w=200; kind=i%3
+        if kind==1: rrect(c,x+70,y-h-250,56,h+250,6,wall,7); rrect(c,x+56,y-h-190,84,24,6,shade,6); c.new_path(); c.arc(x+98,y-h-250,30,math.pi,0); c.close_path(); fill(c,dome,1,7)
+        rrect(c,x,y-h,w,h+20,6,wall if i%2 else '#e8bd80',8)
+        if kind==0: c.new_path(); c.move_to(x+20,y-h); c.curve_to(x+10,y-h-110,x+80,y-h-130,x+100,y-h-170); c.curve_to(x+120,y-h-130,x+190,y-h-110,x+180,y-h); c.close_path(); fill(c,dome,1,8)
+        if kind==2: [rrect(c,x+8+j*48,y-h-30,34,36,4,wall,6) for j in range(4)]
+        for j in range(2):
+            c.new_path(); c.arc(x+58+j*84,y-h+80,20,math.pi,0); c.line_to(x+78+j*84,y-h+130); c.line_to(x+38+j*84,y-h+130); c.close_path(); fill(c,'#8a5a3a',1,6)
+def dunes(c,y,off,cols=('#f2c078','#e5a559','#d48f45')):
+    for i,q in enumerate(cols): hills(c,y+i*70,46-i*8,off*(.3+.3*i)+i*300,q,900-i*120)
