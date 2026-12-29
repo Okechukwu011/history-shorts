@@ -639,3 +639,134 @@ def cairo_city(c,y,off=0,wall='#f0cf96',shade='#d9ac6c',dome='#3fa39a'):
             c.new_path(); c.arc(x+58+j*84,y-h+80,20,math.pi,0); c.line_to(x+78+j*84,y-h+130); c.line_to(x+38+j*84,y-h+130); c.close_path(); fill(c,'#8a5a3a',1,6)
 def dunes(c,y,off,cols=('#f2c078','#e5a559','#d48f45')):
     for i,q in enumerate(cols): hills(c,y+i*70,46-i*8,off*(.3+.3*i)+i*300,q,900-i*120)
+
+# --- 1859 San Juan Island props (added for 2026-12-29) ---
+def pig(c,x,y,k=1,ph=0,run=0,flip=1,r=0,face='ok',t=0,ghost=0,chew=0):
+    """Dark boar facing right, origin on the ground under its middle, about 430 wide. ghost = pale, with wings and halo."""
+    B,D,S,L=('#eef2ff','#c9d2ee','#ffd9e2','#ffffff') if ghost else('#5a4f60','#3f3646','#e79aa0','#7b6e82'); b=-abs(math.sin(ph))*18*run
+    with P(c,x,y+b*k,k,r+.03*math.sin(ph)*run,flip):
+        def leg(lx,q,z):
+            a=.6*run*math.sin(q); stroke(c,[(lx,-80),(lx+74*math.sin(a),-14-b)],INK,46); stroke(c,[(lx,-80),(lx+74*math.sin(a),-14-b)],z,31); rrect(c,lx+74*math.sin(a)-18,-20-b,36,20,6,'#2b2230' if not ghost else D,4)
+        for w,q in((18,INK),(8,S)):
+            c.new_path(); c.move_to(-175,-170); c.curve_to(-250,-170,-250,-240,-210,-235+6*math.sin(t*9)); c.curve_to(-180,-228,-200,-180,-250,-205); c.set_line_cap(cairo.LINE_CAP_ROUND); c.set_source_rgba(*rgb(q)); c.set_line_width(w); c.stroke()
+        leg(-95,ph+2.6,D); leg(85,ph+3.6,D)
+        oval(c,-10,-155,185,115,B,9); oval(c,-30,-205,110,42,L,a=.55); oval(c,-10,-75,120,24,D,a=.7)
+        leg(-125,ph,B); leg(118,ph+1,B)
+        if ghost:
+            f=.35*math.sin(t*9)
+            with P(c,-40,-230,1,-.5+f): [oval(c,-30-i*34,-30-i*12,54-i*8,28,'#ffffff',6) for i in(2,1,0)]
+        with P(c,150,-185,1,.05*math.sin(t*12)*chew):
+            circ(c,0,0,88,B,9); poly(c,[(-52,-62),(-78,-138),(2,-86)],D,8); poly(c,[(26,-82),(66,-140),(70,-52)],D,8)
+            rrect(c,-10,40+8*chew*(1+math.sin(t*16)),74,30,14,D,6); rrect(c,26,-26,84,74,32,S,8); oval(c,86,8,9,14,'#8f4a58'); oval(c,58,8,9,14,'#8f4a58')
+            if face=='shock': circ(c,6,-26,21,'#fff',5); circ(c,10,-24,7,INK); circ(c,54,-40,18,'#fff',5); circ(c,58,-38,6,INK)
+            elif face=='happy': arcline(c,4,-18,17,3.4,6.0,INK,8); arcline(c,52,-34,14,3.4,6.0,INK,8)
+            else: circ(c,6,-24,17,'#fff',4); circ(c,12,-22,8,INK); circ(c,54,-38,14,'#fff',4); circ(c,58,-36,7,INK)
+            if ghost: c.save(); c.translate(-4,-168+5*math.sin(t*5)); c.scale(62,17); c.new_path(); c.arc(0,0,1,0,7); c.restore(); c.set_source_rgba(*rgb(INK)); c.set_line_width(23); c.stroke_preserve(); c.set_source_rgba(*rgb('#ffd45a')); c.set_line_width(12); c.stroke()
+def potato(c,x,y,k=1,r=0):
+    with P(c,x,y,k,r):
+        c.new_path(); c.move_to(-44,4); c.curve_to(-50,-40,0,-34,20,-32); c.curve_to(60,-28,54,32,14,32); c.curve_to(-10,34,-40,40,-44,4); c.close_path(); fill(c,'#d9a868',1,7)
+        for a,b in((-18,-8),(10,8),(26,-12)): oval(c,a,b,5,3,'#8f6236')
+def spudplant(c,x,y,k=1,sway=0,up=0):
+    with P(c,x,y,k,sway):
+        for i in range(7):
+            a=-1.2+i*.4; ex,ey=110*math.sin(a),-105*math.cos(a)-10; stroke(c,[(0,0),(ex,ey)],INK,13); stroke(c,[(0,0),(ex,ey)],'#5f9a4a',6); oval(c,ex,ey,29,21,'#6fae55',6)
+        for d in(-1,1): circ(c,d*24,-112,12,'#fff',5); circ(c,d*24,-112,4,'#ffd45a')
+        oval(c,0,4,76,20,'#7a4a32',6)
+def fir(c,x,y,k,col='#2f6b5a',sway=0):
+    with P(c,x,y,k,sway):
+        rrect(c,-16,-80,32,80,4,'#6b4a35',6)
+        for i in range(4): w=150-i*30; yy=-60-i*95; poly(c,[(-w,yy),(0,yy-170),(w,yy)],col,7)
+def firs(c,y,off,col,k=.8,seed=3,n=9):
+    r=random.Random(seed)
+    for i in range(n): fir(c,(i*170-off)%(170*n)-150,y+r.uniform(-6,14),k*r.uniform(.75,1.2),col)
+def sea(c,y,t,col='#2f7f93',lt='#58a9b5'):
+    c.rectangle(0,y,W,H-y); fill(c,col)
+    for j in range(9):
+        yy=y+34+j*62
+        for i in range(-1,6): x=i*230+(j%2)*115+24*math.sin(t*1.8+j); arcline(c,x,yy,36,3.6,5.8,lt,8)
+def flag(c,x,y,w,kind,t=0,pole=0,poleup=0):
+    """Hoist at x, top at y; ripples. kind us / uk. pole = pole length below the top."""
+    h=abs(w)*.6
+    if pole: stroke(c,[(x,y-14-poleup),(x,y+pole)],INK,20); stroke(c,[(x,y-14-poleup),(x,y+pole)],'#d9b98a',10); circ(c,x,y-18-poleup,12,'#ffd45a',5)
+    n=16
+    def yo(u): return .055*abs(w)*math.sin(u*6.5-t*7)*min(1,u*3)
+    def band(v0,v1,col,u0=0,u1=1,line=0):
+        a=[(x+w*(u0+(u1-u0)*i/n),y+h*v0+yo(u0+(u1-u0)*i/n)) for i in range(n+1)]; b=[(x+w*(u0+(u1-u0)*i/n),y+h*v1+yo(u0+(u1-u0)*i/n)) for i in range(n+1)]; poly(c,a+b[::-1],col,line)
+    def line(p,q,col,lw):
+        stroke(c,[(x+w*lerp(p[0],q[0],i/n),y+h*lerp(p[1],q[1],i/n)+yo(lerp(p[0],q[0],i/n))) for i in range(n+1)],col,lw)
+    band(0,1,'#ffffff',line=max(10,abs(w)*.045))
+    if kind=='us':
+        for i in range(0,13,2): band(i/13,(i+1)/13,'#c4372f')
+        band(0,7/13,'#2c3f73',0,.42)
+        for a in range(4):
+            for b in range(3): u=.055+a*.1; circ(c,x+w*u,y+h*(.1+b*.17)+yo(u),max(2,abs(w)*.017),'#fff')
+    else:
+        band(0,1,'#2c3f73')
+        for p,q in(((.05,.07),(.95,.93)),((.05,.93),(.95,.07))): line(p,q,'#ffffff',h*.17); line(p,q,'#c4372f',h*.06)
+        band(.33,.67,'#fff'); band(0,1,'#fff',.4,.6); band(.4,.6,'#c4372f'); band(0,1,'#c4372f',.44,.56)
+def warship(c,x,y,k,t=0,flip=1,seed=0,kind='uk'):
+    """Three-masted steam warship, waterline middle at x,y, about 760 long."""
+    with P(c,x,y+9*math.sin(t*2+seed)*k,k,.022*math.sin(t*1.7+seed),flip):
+        for i,(mx,h) in enumerate(((-210,470),(0,560),(205,460))):
+            stroke(c,[(mx,-120),(mx,-120-h)],INK,20); stroke(c,[(mx,-120),(mx,-120-h)],'#a8713f',10)
+            for j in range(3):
+                w=(120-j*24); y0=-190-j*h*.27; y1=y0-h*.235; b=16+6*math.sin(t*2+i+j)
+                c.new_path(); c.move_to(mx-w,y0); c.curve_to(mx-w+b,(y0+y1)/2,mx-w+20,y1,mx-w+18,y1); c.line_to(mx+w-18,y1); c.curve_to(mx+w-18+b*2,(y0+y1)/2,mx+w+b,y0,mx+w,y0); c.curve_to(mx+w*.4,y0-26,mx-w*.4,y0-26,mx-w,y0); c.close_path(); fill(c,'#fff6e0',1,7)
+        stroke(c,[(340,-130),(470,-215)],INK,18); stroke(c,[(340,-130),(470,-215)],'#a8713f',9)
+        c.new_path(); c.move_to(-380,-170); c.line_to(-330,-120); c.line_to(345,-120); c.line_to(400,-150); c.curve_to(370,-60,330,0,300,20); c.line_to(-320,20); c.curve_to(-360,-30,-370,-90,-380,-170); c.close_path(); fill(c,'#2b2f3f',1,10)
+        c.rectangle(-352,-92,690,46); fill(c,'#fff3d6')
+        for i in range(9): rrect(c,-322+i*72,-88,38,38,4,INK); oval(c,-303+i*72,-69,12,12,'#6b7280')
+    with P(c,x-flip*380*k,y-170*k+9*math.sin(t*2+seed)*k,k): flag(c,0,-210,150 if flip<0 else -150,kind,t,220)
+def cannon(c,x,y,k,flip=1,a=-.18):
+    with P(c,x,y,k,0,flip):
+        poly(c,[(-190,0),(-30,-100),(20,-60),(-150,16)],'#8a5a3a',8)
+        with P(c,-10,-100,1,a): poly(c,[(-110,-44),(170,-30),(170,30),(-110,44)],'#4a5160',9); rrect(c,160,-40,30,80,8,'#4a5160',8); circ(c,-122,0,20,'#4a5160',8); stroke(c,[(-70,-20),(130,-14)],'#8b95a5',8)
+        circ(c,0,-62,62,'#8a5a3a',9); circ(c,0,-62,40,'#c98d55',7); [stroke(c,[(0,-62),(40*math.cos(i*1.047),-62+40*math.sin(i*1.047))],INK,8) for i in range(6)]; circ(c,0,-62,12,'#8a5a3a',5)
+def musket(c,x,y,k,r=0):
+    """Along +x, held at x,y."""
+    with P(c,x,y,k,r):
+        poly(c,[(-120,2),(-110,46),(-30,18),(-10,-8),(-40,-12)],'#8a5a3a',7); stroke(c,[(-30,0),(230,0)],INK,24); stroke(c,[(-30,0),(230,0)],'#8b95a5',10); stroke(c,[(-20,9),(140,9)],'#8a5a3a',10)
+def trooper(c,x,y,k=1,side='us',ph=0,pose='stand',flip=1,face='ok',arms=((.2,.4),(.5,1.9)),gun=1,hair=None,tache=False):
+    """1859 soldier: us = dark blue coat, light blue trousers; uk = red coat of the Royal Marines."""
+    A={'run':.85,'walk':.42,'stand':0,'sit':0}[pose]; bob=-abs(math.cos(ph))*22*A; us=side=='us'; co,tr='#2f4a7f' if us else '#c4372f','#8fb4d9' if us else '#2b2f3f'
+    with P(c,x,y,k,0,flip):
+        if gun: hx,hy=hand_at(arms[1],1,0,0,bob=bob); musket(c,hx-14,hy-20,.95,-1.75)
+        person(c,0,0,1,ph,pose,face=face,arms=arms,shirt=co,shorts=tr,hair=hair or('#6b3f22' if us else '#a8602f'),trousers=True,sleeve=co,tache=tache)
+        poly(c,[(-44,-245+bob),(44,-245+bob),(56,-172+bob),(-54,-172+bob)],co,7); 
+        if us: [circ(c,26,-338+i*32+bob,6,'#ffd45a',3) for i in range(4)]
+        else: stroke(c,[(-34,-352+bob),(34,-250+bob)],'#fff',12); stroke(c,[(34,-352+bob),(-34,-250+bob)],'#fff',12)
+        stroke(c,[(-40,-240+bob),(40,-240+bob)],'#fff' if not us else INK,12)
+        if us: poly(c,[(-44,-440+bob),(-34,-500+bob),(44,-496+bob),(58,-440+bob)],'#2f4a7f',7); rrect(c,28,-452+bob,62,15,7,INK)
+        else: rrect(c,-44,-524+bob,100,86,14,INK,7); rrect(c,28,-452+bob,56,14,7,INK); circ(c,16,-486+bob,14,'#ffd45a',4)
+        a,b=arms[1]; limb(c,0,-333+bob,a,62,b,58,26,co,tipcol='#e8b48a')
+def settler(c,x,y,k=1,ph=0,pose='stand',flip=1,face='ok',arms=((.2,.4),(.4,.9))):
+    A={'run':.85,'walk':.42,'stand':0,'sit':0}[pose]; bob=-abs(math.cos(ph))*22*A
+    with P(c,x,y,k,0,flip):
+        person(c,0,0,1,ph,pose,face=face,arms=arms,shirt='#e2a13a',shorts='#4f6a86',hair='#8a4a24',trousers=True); stroke(c,[(-22,-354+bob),(-22,-232+bob)],'#6b3f22',11); stroke(c,[(24,-354+bob),(24,-232+bob)],'#6b3f22',11)
+        arcline(c,8,-417+bob,46,.4,2.1,'#8a4a24',20); widehat(c,8,-452+bob,1,'#c99a5a','#6b3f22'); a,b=arms[1]; limb(c,0,-333+bob,a,62,b,58,26,'#e2a13a',tipcol='#e8b48a')
+def gent(c,x,y,k=1,flip=1,face='ok',arms=((.2,.4),(.4,.9)),coat='#4a3f6b'):
+    with P(c,x,y,k,0,flip):
+        poly(c,[(-44,-345),(20,-345),(30,-150),(-84,-110)],coat,8); person(c,0,0,1,0,'stand',face=face,arms=arms,shirt='#e8d9b0',shorts='#6b6470',hair='#4a3428',trousers=True,sleeve=coat,tache=True)
+        poly(c,[(-46,-352),(-6,-352),(-14,-150),(-84,-120)],coat,7); rrect(c,-38,-560,92,112,8,'#2b2f3f',7); c.rectangle(-36,-478,88,18); fill(c,'#c4372f'); oval(c,8,-450,84,14,'#2b2f3f',6); poly(c,[(0,-352),(34,-372),(34,-332)],'#c4372f',5); a,b=arms[1]; limb(c,0,-333,a,62,b,58,26,coat,tipcol='#e8b48a')
+def admiral(c,x,y,k=1,flip=1,face='ok',arms=((.2,.4),(.4,.9))):
+    with P(c,x,y,k,0,flip):
+        poly(c,[(-46,-345),(44,-345),(58,-130),(-80,-120)],'#26335c',8); person(c,0,0,1,0,'stand',face=face,arms=arms,shirt='#26335c',shorts='#f6f1e2',hair='#e6e2da',trousers=True,tache=True)
+        poly(c,[(-44,-240),(44,-240),(56,-140),(-72,-130)],'#26335c',7); [circ(c,d,-330+i*36,7,'#ffd45a',3) for i in range(5) for d in(-2,28)]
+        arcline(c,8,-417,46,.6,2.4,'#e6e2da',18)
+        c.new_path(); c.move_to(-108,-440); c.curve_to(-70,-480,-40,-560,8,-560); c.curve_to(56,-560,86,-480,124,-440); c.curve_to(60,-466,-40,-466,-108,-440); c.close_path(); fill(c,'#1f2745',1,8); arcline(c,8,-400,116,4.05,5.35,'#ffd45a',9); circ(c,30,-506,15,'#c4372f',5)
+        a,b=arms[1]; limb(c,0,-333,a,62,b,58,28,'#26335c',tipcol='#e8b48a'); [rrect(c,-54+d,-364,40,20,8,'#ffd45a',5) for d in(0,68)]
+def emperor(c,x,y,k=1,flip=1,face='ok',arms=((.2,.4),(.4,.9))):
+    """Generic 1870s German emperor: spiked helmet, big white side whiskers."""
+    with P(c,x,y,k,0,flip):
+        person(c,0,0,1,0,'stand',face=face,arms=arms,shirt='#34507a',shorts='#e4dcc6',hair='#f4f0e6',trousers=True); poly(c,[(-44,-240),(44,-240),(58,-140),(-60,-140)],'#34507a',7)
+        [circ(c,30,-336+i*32,7,'#ffd45a',3) for i in range(4)]; stroke(c,[(-34,-350),(34,-246)],'#f28a2a',18)
+        for a,b,r in((-26,-398,24),(-14,-374,24),(8,-362,20)): circ(c,a,b,r,'#f4f0e6',6)
+        for a,b,r in((-26,-398,20),(-14,-374,20),(8,-362,16)): circ(c,a,b,r,'#f4f0e6')
+        stroke(c,[(24,-398),(48,-402),(70,-392)],INK,24); stroke(c,[(24,-398),(48,-402),(70,-392)],'#f4f0e6',13)
+        stroke(c,[(6,-500),(6,-566)],INK,24); stroke(c,[(6,-500),(6,-566)],'#ffd45a',11); c.new_path(); c.arc(6,-444,60,math.pi,0); c.close_path(); fill(c,'#23263a',1,8); rrect(c,44,-452,46,14,6,'#ffd45a',5); circ(c,40,-476,14,'#ffd45a',4)
+        a,b=arms[1]; limb(c,0,-333,a,62,b,58,28,'#34507a',tipcol='#f0c3a0'); [rrect(c,-52+d,-364,40,20,8,'#ffd45a',5) for d in(0,64)]
+def tent(c,x,y,k,col='#fff6e0'):
+    with P(c,x,y,k): poly(c,[(-170,0),(0,-250),(170,0)],col,9); poly(c,[(-44,0),(0,-170),(44,0)],'#6b5a4a',7); stroke(c,[(0,-250),(0,-286)],INK,10)
+def island(c,x,y,k,r=0):
+    with P(c,x,y,k,r):
+        c.new_path(); c.move_to(-120,-230); c.curve_to(-20,-330,90,-250,80,-170); c.curve_to(70,-90,170,-60,150,40); c.curve_to(130,120,260,170,240,250); c.curve_to(150,290,60,190,-20,200); c.curve_to(-130,190,-170,60,-150,-30); c.curve_to(-140,-110,-190,-150,-120,-230); c.close_path(); fill(c,'#7fb56a',1,10)
