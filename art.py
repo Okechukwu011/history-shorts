@@ -770,3 +770,162 @@ def tent(c,x,y,k,col='#fff6e0'):
 def island(c,x,y,k,r=0):
     with P(c,x,y,k,r):
         c.new_path(); c.move_to(-120,-230); c.curve_to(-20,-330,90,-250,80,-170); c.curve_to(70,-90,170,-60,150,40); c.curve_to(130,120,260,170,240,250); c.curve_to(150,290,60,190,-20,200); c.curve_to(-130,190,-170,60,-150,-30); c.curve_to(-140,-110,-190,-150,-120,-230); c.close_path(); fill(c,'#7fb56a',1,10)
+
+# --- Ming China + giraffe props (added for 2026-12-30) ---
+def blob(c,pts,col,line=0):
+    """Smooth closed shape through the midpoints of pts."""
+    n=len(pts); m=lambda i:((pts[i%n][0]+pts[(i+1)%n][0])/2,(pts[i%n][1]+pts[(i+1)%n][1])/2)
+    c.new_path(); c.move_to(*m(0))
+    for i in range(1,n+1):
+        a=m(i-1); b=pts[i%n]; e=m(i); c.curve_to(a[0]+(b[0]-a[0])*.67,a[1]+(b[1]-a[1])*.67,e[0]+(b[0]-e[0])*.67,e[1]+(b[1]-e[1])*.67,*e)
+    c.close_path(); fill(c,col,1,line)
+def giraffe(c,x,y,k=1,ph=0,walk=0,flip=1,hx=235,hy=-800,face='ok',t=0,chew=0,tilt=0,col='#f0c263',spot='#a85a28',tail=0,leaf=0,neck_only=False):
+    """Facing right, origin on the ground under its middle. hx,hy = head position in its own units (default about 880 tall). face ok/smile/shock/sleep/proud."""
+    b=-abs(math.sin(ph))*12*walk; dk='#d39d45'; hf='#5a3a26'
+    def leg(lx,q,z):
+        a=.36*walk*math.sin(q); e=a-.55*walk*max(0,math.cos(q)); kx,ky=lx+155*math.sin(a),-318+155*math.cos(a); fx,fy=kx+150*math.sin(e),ky+146*math.cos(e)-b
+        for w,o in((44,INK),(30,z)): stroke(c,[(lx,-330),(kx,ky),(fx,fy)],o,w)
+        circ(c,kx,ky,20,z); poly(c,[(fx-20,fy-10),(fx+20,fy-10),(fx+27,fy+18),(fx-20,fy+18)],hf,6)
+    hx+=5*math.sin(t*2.2)+10*walk*math.sin(ph*2); hy+=6*math.sin(t*1.7)
+    B=(110,-385); M=(150+(hx-235)*.25,(-385+hy)/2-10)
+    def np(u): return ((1-u)**2*B[0]+2*u*(1-u)*M[0]+u*u*hx,(1-u)**2*B[1]+2*u*(1-u)*M[1]+u*u*hy)
+    def edge(u,s):
+        p,q=np(max(0,u-.02)),np(min(1,u+.02)); dx,dy=q[0]-p[0],q[1]-p[1]; L=math.hypot(dx,dy) or 1; w=lerp(74,33,u**.7)*s; X,Y=np(u); return X-dy/L*w,Y+dx/L*w
+    with P(c,x,y+b*k,k,0,flip):
+        if not neck_only:
+            leg(-112,ph+math.pi,dk); leg(118,ph+math.pi+.7,dk)
+            tx,ty=-205-30*math.sin(tail+t*3),-240
+            for w,o in((20,INK),(9,col)): stroke(c,[(-165,-400),(-198,-330),(tx,ty)],o,w)
+            blob(c,[(tx-16,ty-14),(tx+16,ty-14),(tx+24,ty+44),(tx,ty+74),(tx-24,ty+44)],hf,6)
+        L=[edge(i/14,-1) for i in range(15)]; R=[edge(i/14,1) for i in range(15)]; N=L+R[::-1]
+        # mane then neck
+        for i in range(1,14):
+            q=edge(i/14,-1) if flip else 0; circ(c,q[0]-4,q[1],17,INK)
+        for i in range(1,14): q=edge(i/14,-1); circ(c,q[0]-4,q[1],11,'#8a4a24')
+        poly(c,N,col,9)
+        body=[(-185,-440),(-60,-452),(60,-470),(175,-470),(205,-380),(165,-275),(0,-262),(-150,-268),(-205,-340)]
+        if not neck_only: blob(c,body,col,9)
+        r=random.Random(12)
+        def sp(X,Y,s):
+            m=6; a0=r.random()*6; poly(c,[(X+s*r.uniform(.8,1.1)*math.cos(a0+i*6.283/m),Y+s*r.uniform(.8,1.1)*math.sin(a0+i*6.283/m)) for i in range(m)],spot)
+        c.save(); c.new_path(); c.move_to(*N[0]); [c.line_to(*p) for p in N[1:]]; c.close_path(); c.clip()
+        c.new_path(); poly(c,[edge(.0,-1.4),edge(.0,1.4),edge(.09,1.4),edge(.09,-1.4)],col)
+        for i in range(10):
+            u=.1+i*.088; s=lerp(27,12,u)
+            for q in ((-.62,.5) if i%2 else (-.05,.98)): X,Y=edge(u,q); sp(X,Y,s)
+        c.restore()
+        if not neck_only:
+            for X,Y,s in((-150,-375,28),(-95,-420,24),(-90,-345,30),(-35,-390,30),(-25,-315,26),(30,-430,24),(35,-350,29),(95,-395,30),(95,-315,26),(150,-425,26),(155,-350,25),(-145,-310,20)): sp(X,Y,s)
+            leg(-140,ph,col); leg(142,ph+.7,col); sp(-140,-296,17); sp(142,-296,17)
+        with P(c,hx,hy,1,.16+tilt):
+            up=0
+            for d in(-1,1):  # horns
+                for w,o in((26,INK),(13,col)): stroke(c,[(d*15-4,-32),(d*19-8,-82)],o,w)
+                circ(c,d*19-8,-86,14,hf,5)
+            for d in((-1,) if 1 else ()): poly(c,[(-22,-22),(-92,-46+5*math.sin(t*4)),(-78,-14),(-26,2)],col,7); poly(c,[(-34,-18),(-76,-34+5*math.sin(t*4)),(-68,-18)],'#e8a08a')
+            j=(8*abs(math.sin(t*8)) if chew else 0)+(14 if face=='shock' else 0)
+            rrect(c,34,18+j,92,26,13,'#e3b26a',6)
+            blob(c,[(-44,-46),(30,-52),(92,-26),(150,-14),(156,34),(96,42),(24,44),(-46,46)],col,8)
+            blob(c,[(88,-24),(140,-22),(158,4),(146,34),(94,38),(78,8)],'#f7dfae',0); oval(c,134,-4,6,4,INK)
+            if leaf:
+                stroke(c,[(120,28+j),(190,10+6*math.sin(t*9))],'#4f7a38',9); [oval(c,150+i*18,14-i*4+(-1)**i*13,16,9,'#6fa84f',4) for i in range(3)]
+            if face in('ok','smile','shock'):
+                R_=24 if face=='shock' else 20; circ(c,26,-14,R_,'#ffffff',6); circ(c,32,-13,8 if face=='shock' else 11,INK); circ(c,35,-17,4,'#ffffff')
+                if face!='shock': [stroke(c,[(10+i*12,-33),(4+i*12,-46)],INK,5) for i in range(3)]
+            else: arcline(c,26,-16,18,.2,2.9,INK,7); [stroke(c,[(14+i*12,0),(12+i*13,12)],INK,5) for i in range(3)]
+            if face in('smile','proud') : arcline(c,104,4,28,.4,2.0,INK,6)
+            elif face!='shock': arcline(c,112,2,28,.7,1.8,INK,5)
+            oval(c,56,16,15,9,'#e88a6a',a=.55)
+def cloudlet(c,x,y,k,col='#ffffff',lc=INK):
+    """Curly cloud puff."""
+    with P(c,x,y,k):
+        for l in(9,0):
+            for a,b,r in((-62,0,34),(-18,-20,42),(34,-12,38),(72,6,26)): circ(c,a,b,r+(0 if not l else 5),lc if l else col)
+        for a,b,r in((-56,2,17),(-14,-14,22),(36,-6,18)): arcline(c,a,b,r,2.6,6.6,lc,6)
+def qilin(c,x,y,k=1,ph=0,walk=0,flip=1,t=0,face='ok',col='#3fa58f',belly='#f6e3a8',flame='#e8603a'):
+    """An invented unicorn-like beast: scaly deer body, ox tail, one horn, flames. About 560 tall, faces right."""
+    b=-abs(math.sin(ph))*18*walk; dk='#2c7d70'
+    def fl(X,Y,s,r):
+        with P(c,X,Y,s,r+.16*math.sin(t*9+X)):
+            blob(c,[(-22,8),(-34,-34),(-8,-60),(4,-112),(26,-52),(30,-20),(20,10)],flame,7); blob(c,[(-10,4),(-14,-26),(4,-60),(14,-24),(10,6)],'#ffd45a')
+    def leg(lx,q,z,f=0):
+        a=(.55*math.sin(q) if walk else 0)+f; e=a-.7*walk*max(0,math.cos(q)); kx,ky=lx+90*math.sin(a),-190+90*math.cos(a); fx,fy=kx+92*math.sin(e),ky+88*math.cos(e)
+        for w,o in((44,INK),(30,z)): stroke(c,[(lx,-200),(kx,ky),(fx,fy)],o,w)
+        fl(kx-16,ky+4,.42,-1.0); poly(c,[(fx-19,fy-10),(fx+19,fy-10),(fx+25,fy+16),(fx-19,fy+16)],'#f2b632',6)
+    with P(c,x,y+b*k,k,.03*math.sin(ph)*walk,flip):
+        w=18*math.sin(t*3.2)
+        for q,z in((26,INK),(13,col)):
+            c.new_path(); c.move_to(-140,-262); c.curve_to(-220,-330,-240,-240,-232,-190+w); c.set_line_cap(cairo.LINE_CAP_ROUND); c.set_source_rgba(*rgb(z)); c.set_line_width(q); c.stroke()
+        fl(-230,-160+w,.75,2.9)
+        leg(-86,ph+math.pi,dk); leg(100,ph+math.pi+.6,dk)
+        for i in range(5): fl(-110+i*52,-292-i*4,.5,-.45)
+        blob(c,[(-170,-290),(-40,-305),(90,-330),(180,-300),(170,-190),(60,-160),(-60,-168),(-165,-180)],col,9)
+        c.save(); c.rectangle(-150,-296,300,118); c.clip()
+        for j in range(4):
+            for i in range(9): arcline(c,-140+i*34+(j%2)*17,-274+j*28,15,.3,2.8,dk,6)
+        c.restore()
+        for i in range(4): fl(112-i*4,-350-i*34,.55,-.75)
+        poly(c,[(96,-300),(150,-450),(212,-430),(186,-260)],col,9); poly(c,[(158,-262),(188,-420),(206,-420),(186,-262)],belly)
+        leg(-112,ph,col); leg(126,ph+.6,col)
+        with P(c,190,-452,1,.06*math.sin(t*2.4)):
+            for q,z in((34,INK),(19,'#f7e9c4')): c.new_path(); c.move_to(6,-46); c.curve_to(0,-90,14,-130,44,-158); c.set_source_rgba(*rgb(z)); c.set_line_width(q); c.stroke()
+            poly(c,[(-34,-24),(-96,-52),(-78,-6),(-30,6)],col,7)
+            rrect(c,36,16,78,28,14,belly,6); blob(c,[(-52,-52),(30,-62),(80,-34),(136,-36),(148,14),(108,34),(20,40),(-54,38)],col,8)
+            circ(c,126,-18,7,INK); circ(c,34,-20,22,'#ffffff',6); circ(c,40,-19,11,INK); circ(c,44,-24,4,'#ffffff')
+            for q,z in((18,INK),(8,flame)): stroke(c,[(12,-54),(36,-60),(62,-48)],z,q)
+            for q,z in((15,INK),(6,'#ffd45a')): c.new_path(); c.move_to(128,10); c.curve_to(190,20,190,70+w,226,58+w); c.set_source_rgba(*rgb(z)); c.set_line_width(q); c.stroke()
+            arcline(c,86,6,26,.4,2.2,INK,6)
+def ming(c,x,y,k=1,kind='official',ph=0,pose='stand',flip=1,face='ok',arms=((.2,.4),(.4,.9)),robe='#b8302c',lap=False,skin='#efc39a',beard='#241812',long=0,bend=0):
+    """15th century Chinese court figure. kind official (winged black hat, square badge) or emperor (yellow robe, tall black cap)."""
+    A={'run':.85,'walk':.42,'stand':0}[pose]; bob=-abs(math.cos(ph))*22*A
+    with P(c,x,y,k,bend,flip):
+        trim='#f2b632' if kind=='emperor' else '#2a2440'; rb='#f0b62e' if kind=='emperor' else robe
+        robed(c,0,0,1,ph,pose,1,face,arms,skin,rb,'#c4372f' if kind=='emperor' else trim,'cap','#1f1b2a',beard,lap,long)
+        q=bob+(150 if lap else 0)
+        with P(c,0,q):
+            if kind=='emperor': circ(c,4,-265,33,'#c4372f',6); circ(c,4,-265,20,'#ffd45a',4)
+            else: rrect(c,-28,-296,62,62,6,'#ffd9a0',6); circ(c,3,-265,17,'#3f8f9a',4)
+            a,b=arms[1]; limb(c,0,-333,a,62,b,58,38,rb,tipcol=skin)
+            hx,hy=8,-417
+            if kind=='emperor':
+                rrect(c,hx-44,hy-104,72,70,20,'#1f1b2a',7); rrect(c,hx-54,hy-52,108,28,9,'#1f1b2a',7); stroke(c,[(hx-46,hy-38),(hx+46,hy-38)],'#f2b632',8); circ(c,hx+4,hy-72,11,'#f2b632',4)
+            else:
+                w=5*math.sin(ph*2+x); 
+                for d in(-1,1): poly(c,[(hx+d*44,hy-48),(hx+d*142,hy-62+w*d),(hx+d*142,hy-36+w*d),(hx+d*44,hy-30)],'#1f1b2a',6)
+                rrect(c,hx-40,hy-98,66,60,18,'#1f1b2a',7); rrect(c,hx-53,hy-54,106,30,9,'#1f1b2a',7)
+def palace(c,x,y,k,wall='#b5342c',roof='#eeb02e'):
+    """Palace gate with two sweeping roofs, origin at bottom middle, about 1000 wide."""
+    def rf(w,yy,h):
+        c.new_path(); c.move_to(-w-50,yy-34); c.curve_to(-w+20,yy-6,-w*.7,yy-h*.7,-w*.62,yy-h); c.line_to(w*.62,yy-h); c.curve_to(w*.7,yy-h*.7,w-20,yy-6,w+50,yy-34); c.line_to(w+10,yy+26); c.line_to(-w-10,yy+26); c.close_path(); fill(c,roof,1,10)
+        n=int(w/32)
+        for i in range(-n+1,n): stroke(c,[(i*32*.66,yy-h+14),(i*32,yy+12)],'#c98a1e',7)
+        rrect(c,-w*.66,yy-h-20,w*1.32,28,10,'#d99a22',8)
+    with P(c,x,y,k):
+        rrect(c,-500,-300,1000,300,4,wall,10); c.rectangle(-495,-44,990,40); fill(c,'#e8dcc4')
+        for d in(-300,0,300): c.new_path(); c.arc(d,-150,72 if d else 88,math.pi,0); c.line_to(d+(72 if d else 88),0); c.line_to(d-(72 if d else 88),0); c.close_path(); fill(c,'#3a1a22',1,9)
+        rf(440,-320,90); rrect(c,-330,-520,660,130,4,'#8f2430',9)
+        for i in range(7): rrect(c,-318+i*102,-520,24,126,3,'#d9503f',6)
+        c.rectangle(-330,-524,660,22); fill(c,'#2f7f86'); rf(400,-530,130)
+def junk(c,x,y,k,t=0,flip=1,seed=0,sail='#c4472f',rider=None):
+    """Big Chinese ocean ship with ribbed sails, waterline middle at x,y, about 900 wide. rider is drawn on deck."""
+    with P(c,x,y+10*math.sin(t*2+seed)*k,k,.022*math.sin(t*1.6+seed),flip):
+        for mx,h,w in((-250,520,120),(225,600,140)):
+            stroke(c,[(mx,-120),(mx,-140-h)],INK,26); stroke(c,[(mx,-120),(mx,-140-h)],'#96704a',14)
+            b=10*math.sin(t*2+mx); top,bot=-120-h,-210
+            S=[(mx-w*.7,bot),(mx-w*.8,(top+bot)/2),(mx-w*.3,top),(mx+w*.5,top+50),(mx+w+b,(top+bot)/2),(mx+w*.95,bot)]; poly(c,S,sail,9)
+            for j in range(1,6): u=j/6; yy=lerp(bot,top+40,u); stroke(c,[(mx-w*lerp(.72,.46,u*u),yy),(mx+lerp(w*.96,w*.55,u*u)+b*.6,yy-6)],'#8a2f22',8)
+            poly(c,[(mx,-140-h),(mx-90,-125-h+8*math.sin(t*7)),(mx,-105-h)],'#ffd45a',6)
+        if rider: rider(c)
+        rrect(c,-440,-230,150,110,8,'#d98a3f',9); poly(c,[(-460,-225),(-430,-275),(-300,-275),(-275,-225)],'#2f7f86',8)
+        c.new_path(); c.move_to(-470,-190); c.line_to(-430,-120); c.line_to(400,-120); c.line_to(480,-190); c.curve_to(460,-60,400,10,340,30); c.line_to(-370,30); c.curve_to(-430,-10,-460,-90,-470,-190); c.close_path(); fill(c,'#7a4528',1,11)
+        stroke(c,[(-430,-84),(430,-84)],'#f2b632',14); stroke(c,[(-420,-40),(405,-40)],'#5b3320',8)
+        circ(c,380,-104,24,'#ffffff',7); circ(c,386,-104,10,INK)
+def acacia(c,x,y,k,sway=0,leaf='#6f8f3a'):
+    with P(c,x,y,k,sway):
+        for w,q in((40,INK),(24,'#7a5230')): stroke(c,[(0,0),(10,-210),(-90,-330)],q,w); stroke(c,[(10,-200),(110,-340)],q,w)
+        for l in(8,0): [oval(c,a,b,rx+l,46+l,INK if l else leaf) for a,b,rx in((-110,-350,130),(110,-362,140),(0,-400,160))]
+def throne(c,x,y,k):
+    with P(c,x,y,k):
+        rrect(c,-170,-520,340,470,30,'#c4372f',11); rrect(c,-135,-485,270,300,24,'#f2b632',8); rrect(c,-105,-455,210,250,20,'#c4372f',7)
+        for d in(-1,1): rrect(c,d*190-24,-230,48,190,12,'#f2b632',9); circ(c,d*190,-244,30,'#f2b632',8); circ(c,d*150,-530,26,'#ffd45a',7)
+        rrect(c,-230,-60,460,60,10,'#f2b632',10); rrect(c,-290,0,580,46,8,'#8f2430',9)
