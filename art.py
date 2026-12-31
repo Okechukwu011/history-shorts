@@ -929,3 +929,80 @@ def throne(c,x,y,k):
         rrect(c,-170,-520,340,470,30,'#c4372f',11); rrect(c,-135,-485,270,300,24,'#f2b632',8); rrect(c,-105,-455,210,250,20,'#c4372f',7)
         for d in(-1,1): rrect(c,d*190-24,-230,48,190,12,'#f2b632',9); circ(c,d*190,-244,30,'#f2b632',8); circ(c,d*150,-530,26,'#ffd45a',7)
         rrect(c,-230,-60,460,60,10,'#f2b632',10); rrect(c,-290,0,580,46,8,'#8f2430',9)
+
+# --- 1940s spy props (added for 2026-12-31) ---
+def fedora(c,x,y,k=1,col='#7a5a3a',band='#2b1d16'):
+    with P(c,x,y,k,-.06):
+        c.new_path(); c.move_to(-54,0); c.curve_to(-58,-70,-34,-92,-6,-74); c.curve_to(20,-94,56,-66,52,0); c.close_path(); fill(c,col,1,7); c.rectangle(-52,-24,103,20); fill(c,band); oval(c,2,2,92,14,col,7)
+def spy(c,x,y,k=1,ph=0,pose='stand',flip=1,face='ok',arms=((.2,.4),(.4,.9)),coat='#d8a94e',hat=True,glasses=False,beard=False,t=0):
+    """Man in a belted trench coat and soft hat."""
+    A={'run':.85,'walk':.42,'stand':0,'sit':0}[pose]; bob=-abs(math.cos(ph))*22*A; sw=12*math.sin(ph)*(A>0); sk='#e3b083'; dk='#a87a2c'
+    with P(c,x,y,k,0,flip):
+        a,b=arms[0]; limb(c,0,-333+bob,a,62,b,58,32,coat,tipcol=sk)
+        person(c,0,0,1,ph,pose,face=face,arms=((0,0),(0,0)) if pose!='sit' else arms,skin=sk,shirt=coat,shorts='#3d4657',hair='#2a1a14',trousers=True,sleeve=coat)
+        if pose=='sit': poly(c,[(-46,-352),(44,-352),(50,-185),(-50,-185)],coat,8)
+        else: poly(c,[(-46,-354+bob),(44,-354+bob),(68+sw,-112),(-70+sw,-112)],coat,8)
+        poly(c,[(-8,-356+bob),(38,-356+bob),(22,-300+bob)],'#fff3d6',5); poly(c,[(8,-352+bob),(24,-352+bob),(20,-296+bob)],'#a8322a',4)
+        poly(c,[(-40,-362+bob),(-4,-358+bob),(16,-292+bob),(-30,-318+bob)],coat,6); poly(c,[(44,-362+bob),(34,-356+bob),(20,-292+bob),(50,-318+bob)],coat,6)
+        stroke(c,[(-52,-236+bob),(54,-236+bob)],INK,24); stroke(c,[(-52,-236+bob),(54,-236+bob)],dk,13); rrect(c,8,-250+bob,28,28,4,'#ffd45a',5)
+        if beard: poly(c,[(-34,-404+bob),(6,-388+bob),(58,-396+bob),(50,-358+bob),(16,-342+bob),(-22,-364+bob)],'#4a3428',6); stroke(c,[(30,-386+bob),(48,-388+bob)],'#e3b083',6)
+        if glasses:
+            for d in(16,54): circ(c,d,-424+bob,18,'#dff2f2',6); circ(c,d+4,-424+bob,6,INK)
+            stroke(c,[(-2,-424+bob),(-40,-430+bob)],INK,6)
+        if hat: fedora(c,8,-448+bob)
+        a,b=arms[1]; limb(c,0,-333+bob,a,62,b,58,32,coat,tipcol=sk)
+def ww2officer(c,x,y,k=1,side='de',flip=1,face='ok',arms=((.2,.4),(.4,.9)),ph=0,pose='stand'):
+    """Generic 1940s officer, no emblems. de = grey green, uk = khaki with a moustache."""
+    A={'run':.85,'walk':.42,'stand':0,'sit':0}[pose]; bob=-abs(math.cos(ph))*22*A
+    de=side=='de'; co,dk,sk=('#76877c','#46554e','#f0c3a0') if de else ('#b98f4f','#7a5a2c','#eab491')
+    with P(c,x,y,k,0,flip):
+        a,b=arms[0]; limb(c,0,-333+bob,a,62,b,58,30,co,tipcol=sk)
+        person(c,0,0,1,ph,pose,face=face,arms=((0,0),(0,0)),skin=sk,shirt=co,shorts=dk if de else co,hair='#c9a05a' if de else '#8a4a24',trousers=True,sleeve=co,tache=not de)
+        poly(c,[(-46,-354+bob),(44,-354+bob),(56,-160+bob),(-58,-160+bob)],co,8); poly(c,[(2,-356+bob),(40,-356+bob),(24,-306+bob)],'#fff3d6',5); stroke(c,[(24,-350+bob),(24,-310+bob)],dk,9)
+        for yy in(-290,-262,-206): circ(c,24,yy+bob,7,'#ffd45a',3)
+        for d in(-30,): rrect(c,d-8,-300+bob,34,34,5,co,5)
+        stroke(c,[(-50,-234+bob),(48,-234+bob)],INK,24); stroke(c,[(-50,-234+bob),(48,-234+bob)],'#5b3320',13)
+        c.new_path(); c.move_to(-50,-444+bob); c.curve_to(-86,-500+bob,-50,-520+bob,10,-524+bob); c.curve_to(70,-520+bob,96,-490+bob,62,-444+bob); c.close_path(); fill(c,co,1,7)
+        rrect(c,-50,-462+bob,112,26,6,dk if de else '#a8322a',6); poly(c,[(34,-440+bob),(98,-430+bob),(92,-418+bob),(40,-424+bob)],INK,4); circ(c,40,-484+bob,10,'#ffd45a',4)
+        a,b=arms[1]; limb(c,0,-333+bob,a,62,b,58,30,co,tipcol=sk)
+def ghostman(c,x,y,k=1,kind=0,col='#ffffff',t=0,a=.22):
+    """Someone who does not exist: dashed outline, bust only, origin at chin."""
+    with P(c,x,y+4*math.sin(t*4+kind),k):
+        def go():
+            c.set_source_rgba(*rgb(col,a)); c.fill_preserve(); c.set_source_rgba(*rgb(col)); c.set_dash([17,11],t*30); c.set_line_width(8); c.set_line_cap(cairo.LINE_CAP_BUTT); c.stroke(); c.set_dash([])
+        c.new_path(); c.move_to(-84,104); c.curve_to(-84,30,-50,6,0,6); c.curve_to(50,6,84,30,84,104); c.close_path(); go()
+        c.new_path(); c.arc(0,-46,46,0,7); go(); q=kind%5
+        c.new_path()
+        if q==0: c.rectangle(-36,-140,72,52); go(); c.new_path(); c.rectangle(-62,-92,124,14); go()
+        elif q==1: c.arc(0,-62,52,math.pi,0); c.line_to(76,-56); c.close_path(); go()
+        elif q==2: c.move_to(-56,-10); c.curve_to(-80,-130,80,-130,56,-10); go()
+        elif q==3: c.arc(0,-74,46,math.pi,0); c.close_path(); go(); c.new_path(); c.rectangle(-70,-80,140,12); go()
+        else: c.arc(0,-108,22,0,7); go()
+        text(c,'?',0,-24,58,col)
+def ironcross(c,x,y,r,rib=1,ribcol=('#26262c','#fff3d6','#b0322a')):
+    """Plain black cross with a silver edge; no emblem or date."""
+    with P(c,x,y,r/100):
+        if rib: rrect(c,-46,-250,92,150,4,ribcol[0],8); c.rectangle(-26,-246,52,142); fill(c,ribcol[1]); c.rectangle(-15,-246,30,142); fill(c,ribcol[2]); circ(c,0,-104,17,'#c9d0d6',7)
+        def cr(q,w):
+            p=[]
+            for i in range(4):
+                a=i*math.pi/2
+                for u,v in((-w*.42,-w*.12-14),(-q*.62,-q),(q*.62,-q),(w*.42,-w*.12-14)): p.append((u*math.cos(a)-v*math.sin(a),u*math.sin(a)+v*math.cos(a)))
+            return p
+        poly(c,cr(100,62),'#d5dbe0',9); poly(c,cr(84,42),'#26262c')
+        stroke(c,[(-34,-74),(20,-74)],'#5a5a66',7)
+def britmedal(c,x,y,r,rib=1):
+    """Silver cross with rounded arms on a rose ribbon with grey edges."""
+    with P(c,x,y,r/100):
+        if rib: rrect(c,-46,-250,92,150,4,'#9aa3ab',8); c.rectangle(-30,-246,60,142); fill(c,'#e0728a'); circ(c,0,-104,17,'#c9d0d6',7)
+        for i in range(4):
+            with P(c,0,0,1,i*math.pi/2):
+                c.new_path(); c.move_to(-20,-16); c.curve_to(-30,-60,-62,-70,-48,-90); c.curve_to(-30,-100,-12,-86,0,-104); c.curve_to(12,-86,30,-100,48,-90); c.curve_to(62,-70,30,-60,20,-16); c.close_path(); fill(c,'#dfe5ea',1,8)
+        circ(c,0,0,36,'#dfe5ea',8); circ(c,0,0,23,'#b9c2ca',5); stroke(c,[(-12,-8),(0,-14)],'#ffffff',7)
+def halftrack(c,x,y,k,t=0,flip=1,run=0):
+    """Generic grey tank."""
+    with P(c,x,y+2*math.sin(t*30)*run,k,0,flip):
+        stroke(c,[(60,-190),(250,-206)],INK,30); stroke(c,[(60,-190),(250,-206)],'#7f8b86',16)
+        poly(c,[(-90,-150),(-70,-226),(60,-232),(100,-150)],'#7f8b86',9); poly(c,[(-190,-84),(-160,-152),(170,-152),(215,-84)],'#93a09a',9); rrect(c,-40,-252,62,24,8,'#7f8b86',7)
+        rrect(c,-205,-92,425,92,46,'#46504c',9)
+        for i in range(5): circ(c,-158+i*83,-44,30,'#7f8b86',7); circ(c,-158+i*83,-44,9,INK)
