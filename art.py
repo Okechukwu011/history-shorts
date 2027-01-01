@@ -1006,3 +1006,66 @@ def halftrack(c,x,y,k,t=0,flip=1,run=0):
         poly(c,[(-90,-150),(-70,-226),(60,-232),(100,-150)],'#7f8b86',9); poly(c,[(-190,-84),(-160,-152),(170,-152),(215,-84)],'#93a09a',9); rrect(c,-40,-252,62,24,8,'#7f8b86',7)
         rrect(c,-205,-92,425,92,46,'#46504c',9)
         for i in range(5): circ(c,-158+i*83,-44,30,'#7f8b86',7); circ(c,-158+i*83,-44,9,INK)
+
+# --- ancient Rome props (added for 2027-01-01) ---
+def laurel(c,x,y,k=1,col='#5f9a4a'):
+    """Leaf wreath round a head of radius 55 centred on x,y, facing right."""
+    with P(c,x,y,k,-.12):
+        stroke(c,[(-54,-14),(0,-34),(52,-24)],INK,10)
+        for i in range(7):
+            q=i/6; px=lerp(-54,54,q); py=-14-22*math.sin(q*3.1); 
+            for d in(-1,1):
+                with P(c,px,py,1,.5*d+.3): oval(c,0,d*13,8,17,col if i%2 else '#7db35c',4)
+def roman(c,x,y,k=1,ph=0,pose='stand',flip=1,face='ok',arms=((.2,.4),(.4,.9)),toga='#fbf3df',sash='#b8322e',skin='#dfa67a',hair='#3a2417',head=None,lean=0,beard=False):
+    """Roman in tunic and draped toga. head: None / 'laurel' / 'veil' (a priest with the toga pulled over his head)."""
+    A={'run':.85,'walk':.42,'stand':0}[pose]; bob=-abs(math.cos(ph))*22*A; sw=14*math.sin(ph)*(A>0)
+    with P(c,x,y,k,lean,flip):
+        a,b=arms[0]; limb(c,0,-333+bob,a,62,b,58,26,skin,tipcol=skin); stroke(c,[(0,-335+bob),(40*math.sin(a),-335+bob+40*math.cos(a))],INK,48); stroke(c,[(0,-335+bob),(40*math.sin(a),-335+bob+40*math.cos(a))],toga,36)
+        if head=='veil': poly(c,[(-34,-474+bob),(-62,-430+bob),(-66,-340+bob),(-40,-300+bob),(20,-330+bob),(0,-470+bob)],toga,8)
+        person(c,0,0,1,ph,pose,face=face,arms=((0,0),(0,0)),skin=skin,shirt=toga,shorts=toga,hair=hair)
+        poly(c,[(-44,-354+bob),(44,-354+bob),(72+sw,-62),(-72+sw,-62)],toga,8); stroke(c,[(-62+sw,-78),(62+sw,-78)],sash,13)
+        poly(c,[(-46,-356+bob),(-4,-358+bob),(66+sw*.6,-176),(30+sw*.6,-130),(-60,-250+bob)],toga,7); stroke(c,[(-16,-350+bob),(56+sw*.6,-176)],sash,13)
+        for i in(0,1): stroke(c,[(-46+i*18,-280+i*26+bob),(14+i*10+sw*.5,-168+i*14)],'#cdbf9f',6)
+        hx,hy=8,-417+bob
+        if beard: arcline(c,hx,hy,46,.55,2.0,'#d8d2c4',18)
+        if head=='laurel': laurel(c,hx,hy-15)
+        elif head=='veil':
+            c.new_path(); c.arc(hx-2,hy-4,60,2.3,5.6); c.curve_to(hx+20,hy-36,hx-22,hy-26,hx-42,hy+42); c.close_path(); fill(c,toga,1,7); arcline(c,hx-2,hy-4,50,3.0,5.3,sash,8)
+        a,b=arms[1]; limb(c,0,-333+bob,a,62,b,58,26,skin,tipcol=skin); stroke(c,[(0,-335+bob),(40*math.sin(a),-335+bob+40*math.cos(a))],INK,48); stroke(c,[(0,-335+bob),(40*math.sin(a),-335+bob+40*math.cos(a))],toga,36)
+def column(c,x,y,h,k=1,col='#f4e8cf',sh='#d3bf98'):
+    with P(c,x,y,k):
+        rrect(c,-44,-h,88,h,4,col,8)
+        for i in(-20,2,24): stroke(c,[(i,-h+34),(i,-34)],sh,8)
+        rrect(c,-62,-28,124,30,6,col,8); rrect(c,-62,-h-8,124,34,6,col,8)
+def temple(c,x,y,k=1,roof='#c65f3f',col='#f4e8cf'):
+    """Front of a Roman temple, base on y."""
+    with P(c,x,y,k):
+        for i in range(3): rrect(c,-340-i*26,-78+i*26,680+i*52,30,3,'#e4d3ae',7)
+        rrect(c,-290,-420,580,344,0,'#8a5a4a',0); rrect(c,-60,-330,120,254,4,'#4a2c2a',7)
+        for i in range(5): column(c,-270+i*135,-76,330,.95,col)
+        rrect(c,-345,-448,690,56,4,col,8); poly(c,[(-370,-448),(0,-610),(370,-448)],roof,10); poly(c,[(-270,-464),(0,-580),(270,-464)],col,6); circ(c,0,-505,24,'#f2b632',6)
+def tablet(c,x,y,w,h,s,size,k=1,r=0,bg='#f7eeda',fg='#9c2a2a',edge='#d8c59b',sub=None):
+    """Carved marble tile with big letters."""
+    with P(c,x,y,k,r):
+        rrect(c,-w/2,-h/2,w,h,12,edge,9); rrect(c,-w/2+10,-h/2+8,w-20,h-24,8,bg)
+        text(c,s,0,size*.37-(size*.3 if sub else 4),size,fg)
+        if sub: text(c,sub,0,h/2-26,size*.5,INK)
+def amphora(c,x,y,k=1,bulge=0,label='',lab2='',wob=0,col='#cf7a45'):
+    """Big clay jar with an open neck at about y-470*k; bulge 0..1 swells it."""
+    with P(c,x,y,k,wob):
+        b=190+70*bulge
+        for d in(-1,1): 
+            for w,q in((40,INK),(24,col)):
+                c.new_path(); c.move_to(d*84,-440); c.curve_to(d*(b+60),-450,d*(b+60),-330,d*(b-30),-300); c.set_source_rgba(*rgb(q)); c.set_line_width(w); c.stroke()
+        c.new_path(); c.move_to(-90,-470); c.curve_to(-70,-400,-b,-400,-b,-240); c.curve_to(-b,-90,-90,-60,-80,0); c.line_to(80,0); c.curve_to(90,-60,b,-90,b,-240); c.curve_to(b,-400,70,-400,90,-470); c.close_path(); fill(c,col,1,11)
+        rrect(c,-112,-496,224,40,14,col,10); stroke(c,[(-b+22,-330),(b-22,-330)],'#8a3f26',12); stroke(c,[(-b+30,-120),(b-30,-120)],'#8a3f26',12)
+        if label: text(c,label,0,-180 if not lab2 else -214,120,'#fff3d6',outline=6)
+        if lab2: text(c,lab2,0,-136,62,'#ffd45a',outline=5)
+def wheat(c,x,y,k=1,sway=0,grow=1):
+    """grow 0 = tiny green sprout, 1 = ripe ear."""
+    with P(c,x,y,k,sway):
+        if grow<.5:
+            for d in(-1,1): poly(c,[(0,0),(d*34,-44),(d*10,-52)],'#6fae4a',6)
+        else:
+            stroke(c,[(0,0),(0,-190)],INK,14); stroke(c,[(0,0),(0,-190)],'#d9a531',7)
+            for i in range(5): [oval(c,d*13,-150-i*24,10,17,'#f2c13f',5) for d in(-1,1)]
