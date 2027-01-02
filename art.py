@@ -1069,3 +1069,152 @@ def wheat(c,x,y,k=1,sway=0,grow=1):
         else:
             stroke(c,[(0,0),(0,-190)],INK,14); stroke(c,[(0,0),(0,-190)],'#d9a531',7)
             for i in range(5): [oval(c,d*13,-150-i*24,10,17,'#f2c13f',5) for d in(-1,1)]
+
+# --- 18th century chess machine props (added for 2027-01-02) ---
+def chessman(c,x,y,k=1,kind='pawn',col='#fbeecb',r=0):
+    """Chess piece standing on x,y, about 100 tall. kind: pawn/king/queen/knight/rook."""
+    with P(c,x,y,k,r):
+        if kind=='knight': poly(c,[(-22,-16),(-18,-50),(-36,-58),(-30,-78),(-4,-100),(6,-112),(14,-96),(28,-66),(24,-16)],col,7); circ(c,-6,-82,4,INK)
+        elif kind=='rook': poly(c,[(-20,-16),(-16,-62),(-26,-70),(-26,-98),(-12,-98),(-12,-86),(-5,-86),(-5,-98),(8,-98),(8,-86),(14,-86),(14,-98),(26,-98),(26,-70),(16,-62),(20,-16)],col,7)
+        else:
+            h={'pawn':0,'queen':24,'king':30}[kind]; poly(c,[(-24,-16),(-10,-54-h),(10,-54-h),(24,-16)],col,7)
+            if kind=='pawn': circ(c,0,-66,19,col,7)
+            elif kind=='queen': poly(c,[(-16,-74),(-28,-116),(-10,-98),(0,-124),(10,-98),(28,-116),(16,-74)],col,7)
+            else: rrect(c,-20,-106,40,26,8,col,7); rrect(c,-5,-136,10,32,2,col,6); rrect(c,-14,-128,28,10,2,col,6)
+        rrect(c,-30,-20,60,20,8,col,7)
+def cog(c,x,y,r,a,col='#e0a93a',n=10,hole='#4a2c1e'):
+    with P(c,x,y,1,a):
+        pts=[]
+        for i in range(n):
+            b=i*6.2832/n; w=6.2832/n
+            for q,z in((0,.8),(.2,1),(.5,1),(.7,.8)): pts.append((r*z*math.cos(b+q*w),r*z*math.sin(b+q*w)))
+        poly(c,pts,col,7)
+        for i in range(4): b=i*1.571; circ(c,r*.45*math.cos(b),r*.45*math.sin(b),r*.15,hole,4)
+        circ(c,0,0,r*.14,hole,4)
+def candle(c,x,y,k,t,h=80):
+    with P(c,x,y,k):
+        circ(c,0,-h-26,92+6*math.sin(t*17),'#ffd98a',a=.22); circ(c,0,-h-26,52+4*math.sin(t*23),'#ffe9a8',a=.35)
+        rrect(c,-40,-14,80,18,8,'#c98d35',6); rrect(c,-14,-h,28,h-10,5,'#fff6e0',6)
+        s=5*math.sin(t*13); c.new_path(); c.move_to(s,-h-64); c.curve_to(26,-h-28,18,-h-6,0,-h-6); c.curve_to(-18,-h-6,-26,-h-28,s,-h-64); fill(c,'#ff9d2e',1,5); oval(c,0,-h-18,7,11,'#fff3b0')
+def woodface(c,x,y,k=1,tilt=0,t=0,look=0,eyes='#ffffff',glow=0,brow=0,jaw=0,turban='#fbf1da',band='#c4372f'):
+    """Carved wooden head seen from the front, with jointed jaw and glass eyes."""
+    with P(c,x,y,k,tilt):
+        rrect(c,-24,40,48,60,6,'#8f5a34',8)
+        rrect(c,-66,-74,132,150,46,'#c98d55',9)
+        for yy in(-8,26,54): arcline(c,-120,yy,70,-.25,.1,'#a86f3e',4)
+        rrect(c,-34,34+jaw,68,40,10,'#b87b46',6); stroke(c,[(-34,10),(-34,40)],INK,5); stroke(c,[(34,10),(34,40)],INK,5)
+        for d in(-1,1):
+            if glow: circ(c,d*30,-18,34,'#ffe27a',a=.4*glow)
+            circ(c,d*30,-18,19,eyes,6); circ(c,d*30+look*8,-17,8,INK); stroke(c,[(d*12,-44+brow*12),(d*50,-50-brow*6)],'#3a2417',11)
+        poly(c,[(-9,-8),(9,-8),(14,18),(-14,18)],'#b87b46',5)
+        c.new_path(); c.move_to(-2,24); c.curve_to(-20,18,-44,24,-54,10); c.curve_to(-44,40,-16,40,0,32); c.curve_to(16,40,44,40,54,10); c.curve_to(44,24,20,18,2,24); c.close_path(); fill(c,'#3a2417',1,4)
+        poly(c,[(-10,-150),(-34,-214),(0,-240),(30,-210),(12,-150)],band,7); stroke(c,[(0,-156),(0,-218)],'#8f2430',5)
+        for w,q in((9,INK),(0,turban)):
+            for a,b,rx,ry,o in((0,-132,58,36,0),(-22,-104,66,34,-.28),(26,-96,66,34,.3),(0,-72,80,26,0)):
+                with P(c,a,b,1,o): oval(c,0,0,rx,ry,turban,9 if w else 0)
+        for x0,y0,x1,y1 in((-66,-66,40,-128),(-30,-58,66,-106),(-46,-116,10,-154),(20,-58,72,-78)):
+            c.new_path(); c.move_to(x0,y0); c.curve_to(lerp(x0,x1,.3),y0-4,lerp(x0,x1,.7),y1+14,x1,y1); c.set_source_rgba(*rgb('#c9b48a')); c.set_line_width(7); c.stroke()
+        circ(c,0,-142,15,'#3fa58f',6)
+SETUP=[(-120,-388,'king','#3a2a3c'),(-50,-392,'knight','#3a2a3c'),(40,-390,'rook','#3a2a3c'),(-90,-352,'pawn','#fbeecb'),(10,-350,'queen','#fbeecb'),(110,-352,'pawn','#fbeecb')]
+def chessbox(c,x,y,k=1,t=0,hand=None,hold=None,head=0,look=0,brow=0,glow=0,jaw=0,robe='#2f7f72',pieces=SETUP,doors=(0,0,0),inside=None,front=1,wood='#9a4f2c',hand2=None):
+    """The chess-playing figure behind its cabinet; origin is the floor under the middle. Cabinet is x -310..310, top y -330.
+    hand: local point for the moving hand. doors: 0..1 for each of three. inside(c): draws the interior (clipped). front 0 = front panel gone."""
+    DK='#6b3420'
+    with P(c,x,y,k):
+        poly(c,[(-150,-350),(-128,-560),(-60,-620),(60,-620),(128,-560),(150,-350)],robe,9); poly(c,[(-26,-620),(26,-620),(40,-350),(-40,-350)],'#fbeecb',7)
+        for i in range(4): circ(c,0,-580+i*50,9,'#f2b632',4)
+        poly(c,[(-62,-618),(-24,-622),(-48,-350),(-104,-350)],'#f4ead0',7); poly(c,[(62,-618),(24,-622),(48,-350),(104,-350)],'#f4ead0',7)
+        woodface(c,0,-700,1,head,t,look,glow=glow,brow=brow,jaw=jaw)
+        poly(c,[(-235,-420),(235,-420),(335,-326),(-335,-326)],wood,9)
+        n=8
+        for i in range(n):
+            for j in range(4):
+                a0,a1=-180+i*45,-180+(i+1)*45; s0,s1=1+j*.0875,1+(j+1)*.0875; y0,y1=-414+j*20,-414+(j+1)*20
+                poly(c,[(a0*s0,y0),(a1*s0,y0),(a1*s1,y1),(a0*s1,y1)],'#fbeecb' if (i+j)%2 else '#7a3d28')
+        def arm(d,h):
+            (ex,ey),(hx,hy)=reach(d*118,-560,h[0],h[1],130,140,-d)
+            for w,q in((66,INK),(50,robe)): stroke(c,[(d*118,-560),(ex,ey),(lerp(ex,hx,.72),lerp(ey,hy,.72))],q,w)
+            stroke(c,[(lerp(ex,hx,.66),lerp(ey,hy,.66)),(lerp(ex,hx,.84),lerp(ey,hy,.84))],INK,54); stroke(c,[(lerp(ex,hx,.66),lerp(ey,hy,.66)),(lerp(ex,hx,.84),lerp(ey,hy,.84))],'#f4ead0',40)
+            circ(c,hx,hy,27,'#c98d55',7); [stroke(c,[(hx+q*13,hy+6),(hx+q*15,hy+30)],'#8f5a34',7) for q in(-1,0,1)]
+        arm(-1,hand2 or (-205,-400))
+        for a,b,z,q in pieces: chessman(c,a,b,.62,z,q)
+        if hold and hand: chessman(c,hand[0],hand[1]+64,.72,*hold)
+        arm(1,hand or (190,-400))
+        rrect(c,-345,-332,690,34,8,wood,9)
+        for d in(-1,1): circ(c,d*270,-2,22,'#c98d35',7)
+        rrect(c,-310,-300,620,284,8,DK,9)
+        if inside: c.save(); c.rectangle(-298,-288,596,262); c.clip(); inside(c); c.restore()
+        if front:
+            for i,(a,w) in enumerate(((-300,190),(-102,200),(106,194))):
+                o=ease(doors[i]); ww=w*(1-.8*o); hx=a if i<2 else a+w
+                if o<.03: rrect(c,a,-290,w,264,6,wood,7); rrect(c,a+22,-266,w-44,216,6,DK,5); circ(c,(a+w-16) if i<2 else a+16,-158,9,'#f2b632',5)
+                else:
+                    s=1 if i<2 else -1; e=-s*60*o; q=hx-s*ww*.55*o+s*ww*(1-o)
+                    poly(c,[(hx,-290),(q,-290-30*o),(q,-26+30*o),(hx,-26)],wood,7)
+def napoleon(c,x,y,k=1,flip=1,face='ok',arms=((.2,.4),(.4,.9)),ph=0,pose='stand',tilt=0,hatup=0):
+    """Cartoon Napoleon: sideways two-pointed hat, dark green coat, white waistcoat."""
+    A={'run':.85,'walk':.42,'stand':0}[pose]; bob=-abs(math.cos(ph))*22*A; G='#2b5a4a'
+    with P(c,x,y,k,0,flip):
+        poly(c,[(-48,-340+bob),(-6,-340+bob),(-20,-96+bob),(-92,-84+bob)],G,8)
+        person(c,0,0,1,ph,pose,face=face,arms=arms,shirt='#fbf3df',shorts='#fbf3df',hair='#3a2417',trousers=True,skin='#f0c3a0')
+        poly(c,[(-46,-356+bob),(4,-356+bob),(-10,-250+bob),(-16,-120+bob),(-78,-110+bob),(-52,-240+bob)],G,7); poly(c,[(0,-356+bob),(20,-352+bob),(-4,-286+bob)],'#c4372f',5)
+        stroke(c,[(14,-349+bob),(-36,-246+bob)],'#c4372f',13)
+        with P(c,6,-446+bob-hatup,1,tilt):
+            c.new_path(); c.move_to(-122,26); c.curve_to(-90,-20,-50,-96,4,-96); c.curve_to(58,-96,98,-20,128,26); c.curve_to(60,0,-50,0,-122,26); c.close_path(); fill(c,'#25232f',1,8); circ(c,34,-44,16,'#c4372f',5); circ(c,34,-44,8,'#fbf3df'); circ(c,34,-44,3,'#3f6fa0')
+        a,b=arms[1]; limb(c,0,-333+bob,a,62,b,58,28,G,tipcol='#f0c3a0'); rrect(c,-28,-366+bob,54,18,8,'#ffd45a',5)
+def courtier(c,x,y,k=1,flip=1,face='ok',arms=((.2,.4),(.4,.9)),coat='#8a3f5c',ph=0,pose='stand',bald=False,glasses=False,hair='#f4f0e6',vest='#f2dca0'):
+    """18th century gentleman: knee coat, powdered wig with a bow. bald+glasses = an older man with long grey hair."""
+    A={'run':.85,'walk':.42,'stand':0}[pose]; bob=-abs(math.cos(ph))*22*A; sw=12*math.sin(ph)*(A>0)
+    with P(c,x,y,k,0,flip):
+        if bald: curls(c,-34,-420+bob,hair,4,26,24)
+        else: circ(c,-52,-392+bob,20,hair,6); poly(c,[(-66,-376+bob),(-40,-372+bob),(-46,-310+bob),(-74,-314+bob)],hair,6); poly(c,[(-84,-386+bob),(-54,-372+bob),(-84,-356+bob)],INK)
+        person(c,0,0,1,ph,pose,face=face,arms=arms,shirt=vest,shorts=coat,hair='#e8b48a' if bald else hair,trousers=False)
+        poly(c,[(-46,-354+bob),(10,-354+bob),(-2,-250+bob),(28+sw,-120),(-76+sw,-112)],coat,7); [circ(c,0+i*4,-320+i*42+bob,6,'#f2b632',3) for i in range(5)]
+        circ(c,24,-352+bob,14,'#fffaf0',5); circ(c,28,-334+bob,12,'#fffaf0',5)
+        if not bald:
+            for a,b,r in((-36,-442,28),(-4,-466,32),(32,-460,24)): circ(c,a,b+bob,r,hair,6)
+            for a,b,r in((-36,-442,23),(-4,-466,27),(32,-460,19)): circ(c,a,b+bob,r,hair)
+            for i in(0,1): rrect(c,-56,-426+i*26+bob,36,22,10,hair,5)
+        else: arcline(c,8,-417+bob,48,2.6,4.1,hair,18)
+        if glasses: 
+            c.new_path(); c.arc(38,-423+bob,19,0,7); c.set_source_rgba(*rgb('#c98d35')); c.set_line_width(7); c.stroke(); stroke(c,[(18,-424+bob),(-4,-416+bob)],'#c98d35',6)
+        a,b=arms[1]; limb(c,0,-333+bob,a,62,b,58,28,coat,tipcol='#e8b48a')
+def empress(c,x,y,k=1,flip=1,t=0,face='smile',fan=0,gown='#3f6fa0'):
+    """Generic 18th century empress in a very wide gown."""
+    a=((.3,.8),(1.2,2.3+.25*math.sin(t*9)*fan)); sw=8*math.sin(t*3)
+    with P(c,x,y,k,0,flip):
+        person(c,0,0,1,0,'stand',face=face,arms=a,shirt=gown,shorts=gown,hair='#f4f0e6',skin='#f0c9a4')
+        c.new_path(); c.move_to(-40,-246); c.curve_to(-170,-250,-200+sw,-120,-205+sw,-6); c.line_to(205+sw,-6); c.curve_to(200+sw,-120,170,-250,40,-246); c.close_path(); fill(c,gown,1,9)
+        poly(c,[(-10,-244),(26,-244),(86+sw,-10),(-56+sw,-10)],'#fbeecb',6); [stroke(c,[(-26+sw*.5-i*9,-170+i*55),(36+sw*.5+i*12,-170+i*55)],'#f2b632',8) for i in range(3)]
+        for i in range(5): circ(c,-26+i*15,-350,10,'#fffaf0',4)
+        for p,q,r in((-36,-440,30),(34,-466,26),(0,-490,36),(-10,-526,28)): circ(c,p,q,r,'#f4f0e6',6)
+        for p,q,r in((-36,-440,25),(34,-466,21),(0,-490,31),(-10,-526,23)): circ(c,p,q,r,'#f4f0e6')
+        poly(c,[(-26,-540),(-32,-582),(-12,-562),(4,-592),(18,-562),(38,-580),(32,-540)],'#f2b632',6)
+        u,v=a[1]; limb(c,0,-333,u,62,v,58,26,gown,tipcol='#f0c9a4')
+        if fan:
+            hx,hy=hand_at(a[1],1,0,0)
+            with P(c,hx,hy,1,-.2+.2*math.sin(t*9)): 
+                for i in range(6): b=-2.5+i*.36; poly(c,[(0,0),(95*math.cos(b),95*math.sin(b)),(95*math.cos(b+.36),95*math.sin(b+.36))],'#e98aa0' if i%2 else '#fbeecb',5)
+def hall(c,wall,panel,trim,floor,fl2,gy=1200):
+    """Palace room with tall wall panels and a checked floor."""
+    c.set_source_rgba(*rgb(wall)); c.paint()
+    for i in range(4):
+        rrect(c,24+i*268,250,228,gy-340,14,panel,0)
+        c.new_path(); c.rectangle(44+i*268,272,188,gy-384); c.set_source_rgba(*rgb(trim)); c.set_line_width(7); c.stroke()
+    c.rectangle(0,gy-70,W,18); fill(c,trim); c.rectangle(0,gy,W,H-gy); fill(c,floor)
+    for j in range(5):
+        y0,y1=gy+j*j*26+j*40,gy+(j+1)**2*26+(j+1)*40; s0,s1=1+(y0-gy)/420,1+(y1-gy)/420
+        for i in range(-6,6):
+            if (i+j)%2: poly(c,[(540+i*120*s0,y0),(540+(i+1)*120*s0,y0),(540+(i+1)*120*s1,y1),(540+i*120*s1,y1)],fl2)
+    c.rectangle(0,gy,W,10); fill(c,INK)
+def schloss(c,x,y,k=1):
+    """Long yellow baroque palace, base on y."""
+    with P(c,x,y,k):
+        for i in range(5): poly(c,[(-420+i*210-30,-420),(-420+i*210,-470),(-420+i*210+30,-420)],'#fff3d6',6)
+        rrect(c,-560,-420,1120,420,4,'#f0c04e',10); rrect(c,-190,-500,380,500,4,'#f4cc66',10); poly(c,[(-210,-500),(0,-590),(210,-500)],'#fff3d6',9); rrect(c,-575,-432,1150,24,4,'#fff3d6',7)
+        for j,yy in enumerate((-370,-230)):
+            for i in range(11):
+                if abs(i-5)<2 and j==1: continue
+                xx=-520+i*104; rrect(c,xx-26,yy,52,90,4,'#3f7a5a',6); rrect(c,xx-13,yy+8,26,74,2,'#ffe9a8',0)
+        for i in(-1,0,1): rrect(c,i*104-32,-150,64,150,26,'#6b3420',7)
+        for i in range(4): rrect(c,-170+i*104+6,-490,18,490,2,'#fff3d6',5)
